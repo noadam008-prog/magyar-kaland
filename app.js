@@ -11323,7 +11323,7 @@ __d(function (g, r, i, a, m, e, d) {
       items.map((it, idx) => {
         if (it.id in placed) {
           const k = Object.keys(placed).filter((x) => placed[x] === it.bi).indexOf(it.id), sp = spot(it.bi, k);
-          return h(View, { key: "p" + it.id, style: { position: "absolute", left: sp.x, top: sp.y } }, h(UI.Pic, { w: wordOf(it.id), size: inner - 6 }));
+          return h(View, { key: "p" + it.id, style: { position: "absolute", left: sp.x, top: sp.y } }, h(View, { style: { width: inner - 4, height: inner - 4, borderRadius: (inner - 4) / 2, backgroundColor: "#FFFFFF", borderWidth: 3, borderColor: EDGE[it.bi], overflow: "hidden", alignItems: "center", justifyContent: "center" } }, h(UI.Pic, { w: wordOf(it.id), size: (inner - 4) * 0.7 })));
         }
         const row = Math.floor(idx / per), col = idx % per;
         const x = (area.w - (per * s + (per - 1) * gap)) / 2 + col * (s + gap), y = ty + row * (s + gap);
@@ -11397,7 +11397,7 @@ __d(function (g, r, i, a, m, e, d) {
       h(View, { style: { position: "absolute", left: cx0, top: cy0, width: cs, height: cs } }, h(UI.Bouncy, { onPress: stir, disabled: phase !== "mix", label: "tál", testID: phase === "mix" ? "answer" : "mcontainer", style: { width: cs, height: cs } },
         h(Animated.View, { style: { width: cs, height: cs, alignItems: "center", justifyContent: "center", transform: [{ rotate: wig.interpolate({ inputRange: [-1, 1], outputRange: ["-7deg", "7deg"] }) }] } },
           h(UI.Pic, { w: wordOf(beat.into), size: cs }),
-          inside.map((id, k) => h(View, { key: k, pointerEvents: "none", style: { position: "absolute", left: cs * (0.2 + ((k * 37) % 50) / 100), top: cs * (0.12 + ((k * 23) % 26) / 100) } }, h(UI.Pic, { w: wordOf(id), size: cs * 0.24 })))))),
+          inside.map((id, k) => h(View, { key: k, pointerEvents: "none", style: { position: "absolute", left: cs * (0.2 + ((k * 37) % 50) / 100), top: cs * (0.12 + ((k * 23) % 26) / 100) } }, h(View, { style: { width: cs * 0.27, height: cs * 0.27, borderRadius: cs * 0.135, backgroundColor: "#FFFFFF", borderWidth: 3, borderColor: "#FFD6E8", overflow: "hidden", alignItems: "center", justifyContent: "center" } }, h(UI.Pic, { w: wordOf(id), size: cs * 0.19 }))))))),
       phase === "fill" ? h(View, { pointerEvents: "none", style: { position: "absolute", left: cx0 + cs - 64, top: cy0 - 6, width: 76, height: 76, borderRadius: 38, backgroundColor: "#D6336C", alignItems: "center", justifyContent: "center" } },
         h(Text, { style: { fontFamily: Th.F.bold, fontSize: 30, color: "#FFFFFF" }, testID: "mcount" }, cnt + "/" + cur.n)) : null,
       phase === "mix" ? h(View, { pointerEvents: "none", style: { position: "absolute", left: cx0 + cs * 0.62, top: cy0 + cs * 0.55 } }, h(Pl.Pulse, { on: true }, h(Text, { style: { fontSize: 56 } }, "👆"))) : null,
