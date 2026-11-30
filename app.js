@@ -10451,8 +10451,8 @@ __d(function (global, require, _importDefault, _importAll, module, exports, dep)
         kids.push(
           h(
             View,
-            { key: "p" + p.id + i, style: { position: "absolute", left: p.x * w - size / 2, top: (p.y ?? 0.5) * H - size / 2, zIndex: 3 } },
-            h(Pl.Pulse, { on: hint }, h(UI.Bouncy, { onPress: () => tapProp(p), label: p.word ?? p.label ?? L.entName(p.id), testID: hint || (act && beat.t === "find" && beat.answer === p.id) ? "answer" : "prop-" + p.id }, inner)),
+            { key: "p" + p.id + i, style: { position: "absolute", left: p.x * w - size / 2, top: (p.y ?? 0.5) * H - size / 2, zIndex: 3, transitionProperty: "left, top", transitionDuration: "520ms", transitionTimingFunction: "cubic-bezier(.3,1.25,.5,1)" } },
+            h(Pl.PopIn, { delay: Math.min(i * 50, 300) }, h(Pl.Pulse, { on: hint }, h(UI.Bouncy, { onPress: () => tapProp(p), label: p.word ?? p.label ?? L.entName(p.id), testID: hint || (act && beat.t === "find" && beat.answer === p.id) ? "answer" : "prop-" + p.id }, inner))),
           ),
         );
       });
@@ -10462,9 +10462,9 @@ __d(function (global, require, _importDefault, _importAll, module, exports, dep)
         kids.push(
           h(
             View,
-            { key: "a" + c.id, pointerEvents: c.noTap ? "none" : "auto", style: { position: "absolute", left: c.x * w - As / 2, top: ground - As + (c.dy ?? 0) * H, zIndex: c.noTap ? 4 : 5 } },
-            h(Pl.Pulse, { on: hint }, h(UI.Bouncy, { onPress: () => tapActor(c.id), label: L.entName(c.id), testID: hint || (act && beat.t === "find" && beat.answer === c.id) || (act && beat.tos && held && beat.to === c.id) || (act && beat.t === "copy" && held && beat.copies[c.id] && !done[c.id]) ? "answer" : "actor-" + c.id },
-              h(Actor, { id: c.id, size: As, act: c.act, kick: kicks[c.id] ?? 0, outfit, wear: c.wear }))),
+            { key: "a" + c.id, pointerEvents: c.noTap ? "none" : "auto", style: { position: "absolute", left: c.x * w - As / 2, top: ground - As + (c.dy ?? 0) * H, zIndex: c.noTap ? 4 : 5, transitionProperty: "left, top", transitionDuration: "520ms", transitionTimingFunction: "cubic-bezier(.3,1.25,.5,1)" } },
+            h(Pl.PopIn, null, h(Pl.Pulse, { on: hint }, h(UI.Bouncy, { onPress: () => tapActor(c.id), label: L.entName(c.id), testID: hint || (act && beat.t === "find" && beat.answer === c.id) || (act && beat.tos && held && beat.to === c.id) || (act && beat.t === "copy" && held && beat.copies[c.id] && !done[c.id]) ? "answer" : "actor-" + c.id },
+              h(Actor, { id: c.id, size: As, act: c.act, kick: kicks[c.id] ?? 0, outfit, wear: c.wear })))),
             c.plate
               ? h(View, { pointerEvents: "none", style: [UI.styles.card, { position: "absolute", top: -As * 0.42, left: As * 0.5 - (c.plate * As * 0.24 + 16) / 2, flexDirection: "row", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 40 }] },
                   Array.from({ length: c.plate }, (_, i) => h(L.EntityPic, { key: i, id: c.plateItem, size: As * 0.24 })))
@@ -11041,14 +11041,16 @@ __d(function (g, r, i, a, m, e, d) {
   // words that make good cards: things with a painted picture and a recording
   const cardWords = (world) => D.wordsOf(world).filter((w) => w.kind === "noun" && w.pic && !/ /.test(w.hu));
 
-  function Card({ w, size, up, matched, back, onPress, testID }) {
+  function Card({ w, size, up, matched, back, onPress, testID, delay = 0 }) {
     const flip = useRef(new Animated.Value(up ? 1 : 0)).current;
-    useEffect(() => { Animated.timing(flip, { toValue: up ? 1 : 0, duration: 220, useNativeDriver: true }).start(); }, [up]);
+    useEffect(() => { Animated.timing(flip, { toValue: up ? 1 : 0, duration: 260, useNativeDriver: true }).start(); }, [up]);
+    const pop = useRef(new Animated.Value(1)).current;
+    useEffect(() => { if (matched) Animated.sequence([Animated.timing(pop, { toValue: 1.14, duration: 120, useNativeDriver: true }), Animated.spring(pop, { toValue: 1, speed: 14, bounciness: 14, useNativeDriver: true })]).start(); }, [matched]);
     const scaleX = flip.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0.05, 1] });
     const face = up;
-    return h(UI.Bouncy, { onPress, label: face ? w.hu : "kártya", testID, style: { width: size, height: size } },
-      h(Animated.View, { style: [UI.styles.card, { width: size, height: size, borderRadius: size * 0.16, alignItems: "center", justifyContent: "center", transform: [{ scaleX }], backgroundColor: face ? (matched ? "#EBFBEE" : "#FFFFFF") : back, borderWidth: matched ? 4 : 0, borderColor: "#51CF66" }] },
-        face ? h(UI.Pic, { w, size: size * 0.8 }) : h(Text, { style: { fontSize: size * 0.42, color: "#FFFFFF" } }, "⭐")));
+    return h(Pl.PopIn, { delay }, h(UI.Bouncy, { onPress, label: face ? w.hu : "kártya", testID, style: { width: size, height: size } },
+      h(Animated.View, { style: [UI.styles.card, { width: size, height: size, borderRadius: size * 0.16, alignItems: "center", justifyContent: "center", transform: [{ scaleX }, { scale: pop }], backgroundColor: face ? (matched ? "#EBFBEE" : "#FFFFFF") : back, borderWidth: matched ? 4 : 0, borderColor: "#51CF66" }] },
+        face ? h(UI.Pic, { w, size: size * 0.8 }) : h(Text, { style: { fontSize: size * 0.42, color: "#FFFFFF" } }, "⭐"))));
   }
 
   function Parok({ nav }) {
@@ -11193,7 +11195,7 @@ __d(function (g, r, i, a, m, e, d) {
         stepBtn("+", "Több kártya", level < best, () => change(1), "par-plus")),
       h(View, { style: { flex: 1, paddingHorizontal: 6, paddingBottom: ins.bottom + 8 }, onLayout: (ev) => { const { width, height } = ev.nativeEvent.layout; setArea((a0) => (a0 && Math.abs(a0.w - width) < 1 && Math.abs(a0.h - (height - 90)) < 1 ? a0 : { w: width, h: height - 90 })); } },
         deck ? h(View, { style: { flex: 1, flexDirection: "row", flexWrap: "wrap", alignContent: "center", justifyContent: "center", gap: GAP, width: cols * size + (cols - 1) * GAP, alignSelf: "center" } },
-          deck.cards.map((c, k) => h(Card, { key: round + "-" + c.k, w: c.w, size, back: deck.back, up: open.includes(k) || found.includes(c.w.id), matched: found.includes(c.w.id), onPress: () => tap(k), testID: "pair-" + c.w.id + "-" + c.k }))) : null,
+          deck.cards.map((c, k) => h(Card, { delay: Math.min(k * 28, 700), key: round + "-" + c.k, w: c.w, size, back: deck.back, up: open.includes(k) || found.includes(c.w.id), matched: found.includes(c.w.id), onPress: () => tap(k), testID: "pair-" + c.w.id + "-" + c.k }))) : null,
         h(View, { style: { height: 90, alignItems: "center", justifyContent: "center" } },
           done ? h(Pl.PopIn, null, h(Pl.Pulse, { on: true }, h(UI.Pill, { icon: "▶️", label: "Tovább!", color: Th.C.good, onPress: () => (V.hush(), setRound((x) => x + 1)) }))) : null)),
       h(UI.Confetti, { fire }));
@@ -11217,25 +11219,29 @@ __d(function (g, r, i, a, m, e, d) {
 
   // A thing she can drag. `onDrop(cx, cy)` gets the centre where she let go and returns the top-left corner to
   // fly to (accepted) or null (it slides back home).
-  function Drag({ x, y, w, hgt, onDrop, onLanded, disabled, testID, children }) {
+  function Drag({ x, y, w, hgt, onDrop, onLanded, disabled, testID, delay = 0, children }) {
     const pos = useRef(new Animated.ValueXY()).current;
+    const lift = useRef(new Animated.Value(1)).current;
     const cb = useRef({});
     cb.current = { onDrop, onLanded, disabled, x, y, w, hgt };
-    const [lift, setLift] = useState(false);
+    const [top, setTop] = useState(false);
+    const liftTo = (v) => Animated.spring(lift, { toValue: v, speed: 30, bounciness: 10, useNativeDriver: false }).start();
+    const home = () => Animated.spring(pos, { toValue: { x: 0, y: 0 }, speed: 14, bounciness: 9, useNativeDriver: false }).start(() => setTop(false));
     const pan = useRef(PanResponder.create({
       onStartShouldSetPanResponder: () => !cb.current.disabled,
       onMoveShouldSetPanResponder: () => !cb.current.disabled,
-      onPanResponderGrant: () => { V.hush(); setLift(true); },
+      onPanResponderGrant: () => { V.hush(); setTop(true); liftTo(1.12); },
       onPanResponderMove: (_, gs) => pos.setValue({ x: gs.dx, y: gs.dy }),
       onPanResponderRelease: (_, gs) => {
-        const c = cb.current; setLift(false);
+        const c = cb.current; liftTo(1);
         const to = c.onDrop(c.x + c.w / 2 + gs.dx, c.y + c.hgt / 2 + gs.dy);
-        if (to) Animated.timing(pos, { toValue: { x: to.x - c.x, y: to.y - c.y }, duration: 160, useNativeDriver: false }).start(() => c.onLanded && c.onLanded());
-        else Animated.spring(pos, { toValue: { x: 0, y: 0 }, friction: 6, useNativeDriver: false }).start();
+        // it slides into its place and settles, instead of jumping there
+        if (to) Animated.spring(pos, { toValue: { x: to.x - c.x, y: to.y - c.y }, speed: 24, bounciness: 4, restDisplacementThreshold: 1.5, restSpeedThreshold: 1.5, useNativeDriver: false }).start(() => c.onLanded && c.onLanded());
+        else home();
       },
-      onPanResponderTerminate: () => { setLift(false); Animated.spring(pos, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start(); },
+      onPanResponderTerminate: () => { liftTo(1); home(); },
     })).current;
-    return h(Animated.View, { ...pan.panHandlers, testID, style: { position: "absolute", left: x, top: y, width: w, height: hgt, zIndex: lift ? 50 : 5, transform: [...pos.getTranslateTransform(), { scale: lift ? 1.08 : 1 }], cursor: "grab", touchAction: "none", userSelect: "none" } }, children);
+    return h(Animated.View, { ...pan.panHandlers, testID, style: { position: "absolute", left: x, top: y, width: w, height: hgt, zIndex: top ? 50 : 5, transform: [...pos.getTranslateTransform(), { scale: lift }], cursor: "grab", touchAction: "none" } }, h(Pl.PopIn, { delay }, children));
   }
   // an invisible marker the automatic tests use to know where a thing belongs
   const Mark = ({ id, x, y, w, hgt }) => h(View, { testID: id, pointerEvents: "none", style: { position: "absolute", left: x, top: y, width: w, height: hgt } });
@@ -11273,7 +11279,7 @@ __d(function (g, r, i, a, m, e, d) {
     return h(View, { style: { flex: 1 } },
       h(View, { style: { position: "absolute", left: bx - 8, top: by - 8, width: bw + 16, height: bh + 16, borderRadius: 22, backgroundColor: "#FFFFFF" } }),
       // a faint picture of the whole scene shows where things go
-      uri ? h(Image, { source: { uri }, style: { position: "absolute", left: bx, top: by - (bw - bh) / 2, width: bw, height: bw, opacity: done ? 1 : 0.16, borderRadius: 14 }, pointerEvents: "none" }) : null,
+      uri ? h(View, { pointerEvents: "none", style: { position: "absolute", left: bx, top: by - (bw - bh) / 2, opacity: done ? 1 : 0.16, transitionProperty: "opacity", transitionDuration: "450ms" } }, h(Image, { source: { uri }, style: { width: bw, height: bw, borderRadius: 14 } })) : null,
       done ? null : [...Array(n).keys()].map((k) => {
         const x = bx + (k % cols) * t, y = by + Math.floor(k / cols) * t;
         return placed.includes(k)
@@ -11287,7 +11293,7 @@ __d(function (g, r, i, a, m, e, d) {
         const sx = bx + (k % cols) * t, sy = by + Math.floor(k / cols) * t;
         return [
           h(Mark, { key: "m" + k, id: "mdrop-" + k, x: sx, y: sy, w: t, hgt: t }),
-          h(Drag, { key: "d" + k, testID: "mdrag-" + k, x, y, w: s, hgt: s,
+          h(Drag, { key: "d" + k, testID: "mdrag-" + k, x, y, w: s, hgt: s, delay: idx * 60,
             onDrop: (cx, cy) => (Math.hypot(cx - (sx + t / 2), cy - (sy + t / 2)) < t * 0.6 ? { x: sx + (t - s) / 2, y: sy + (t - s) / 2 } : null),
             onLanded: () => { Pl.cheer(); placedRef.current = [...placedRef.current, k]; setPlacedState(placedRef.current); if (placedRef.current.length === n) finish(); } },
             h(View, { style: card({ width: s, height: s, borderRadius: s * 0.1 }) }, tile(k, s))),
@@ -11323,14 +11329,14 @@ __d(function (g, r, i, a, m, e, d) {
       items.map((it, idx) => {
         if (it.id in placed) {
           const k = Object.keys(placed).filter((x) => placed[x] === it.bi).indexOf(it.id), sp = spot(it.bi, k);
-          return h(View, { key: "p" + it.id, style: { position: "absolute", left: sp.x, top: sp.y } }, h(View, { style: { width: inner - 4, height: inner - 4, borderRadius: (inner - 4) / 2, backgroundColor: "#FFFFFF", borderWidth: 3, borderColor: EDGE[it.bi], overflow: "hidden", alignItems: "center", justifyContent: "center" } }, h(UI.Pic, { w: wordOf(it.id), size: (inner - 4) * 0.7 })));
+          return h(View, { key: "p" + it.id, style: { position: "absolute", left: sp.x, top: sp.y } }, h(Pl.PopIn, null, h(View, { style: { width: inner - 4, height: inner - 4, borderRadius: (inner - 4) / 2, backgroundColor: "#FFFFFF", borderWidth: 3, borderColor: EDGE[it.bi], overflow: "hidden", alignItems: "center", justifyContent: "center" } }, h(UI.Pic, { w: wordOf(it.id), size: (inner - 4) * 0.7 }))));
         }
         const row = Math.floor(idx / per), col = idx % per;
         const x = (area.w - (per * s + (per - 1) * gap)) / 2 + col * (s + gap), y = ty + row * (s + gap);
         const T = binRect(it.bi);
         return [
           h(Mark, { key: "m" + it.id, id: "mdrop-" + it.id, x: T.x, y: T.y, w: T.w, hgt: T.hgt }),
-          h(Drag, { key: "d" + it.id, testID: "mdrag-" + it.id, x, y, w: s, hgt: s,
+          h(Drag, { key: "d" + it.id, testID: "mdrag-" + it.id, x, y, w: s, hgt: s, delay: idx * 60,
             onDrop: (cx, cy) => {
               const hit = [0, 1].find((bi) => { const R = binRect(bi); return cx > R.x && cx < R.x + R.w && cy > R.y - 20 && cy < R.y + R.hgt + 20; });
               if (hit !== it.bi) return null;
@@ -11356,6 +11362,8 @@ __d(function (g, r, i, a, m, e, d) {
     const [phase, setPhase] = useState("fill"); // fill -> mix -> done
     const [gen, setGen] = useState(0);
     const wig = useRef(new Animated.Value(0)).current;
+    const sq = useRef(new Animated.Value(1)).current;
+    const plop = () => Animated.sequence([Animated.timing(sq, { toValue: 1.07, duration: 90, useNativeDriver: false }), Animated.spring(sq, { toValue: 1, speed: 16, bounciness: 14, useNativeDriver: false })]).start();
     const alive = useRef(true);
     const st = useRef({ si: 0, cnt: 0 });
     useEffect(() => { V.say(steps[0].line); return () => ((alive.current = false), V.hush()); }, []);
@@ -11373,7 +11381,7 @@ __d(function (g, r, i, a, m, e, d) {
     const landed = async (item) => {
       const cur = steps[st.current.si];
       st.current.cnt += 1; const c = st.current.cnt;
-      setCnt(c); setInside((x) => [...x, item]); setGen((x) => x + 1); Pl.cheer();
+      setCnt(c); setInside((x) => [...x, item]); setGen((x) => x + 1); Pl.cheer(); plop();
       if (c < cur.n) return void V.say("n_" + c);
       await V.say("n_" + c);
       if (!alive.current) return;
@@ -11395,15 +11403,15 @@ __d(function (g, r, i, a, m, e, d) {
           h(Text, { style: { fontFamily: Th.F.bold, fontSize: strip * 0.42, color: "#D6336C" } }, String(x.n))))),
       h(Mark, { id: "mdrop-" + cur.item, x: cx0, y: cy0, w: cs, hgt: cs }),
       h(View, { style: { position: "absolute", left: cx0, top: cy0, width: cs, height: cs } }, h(UI.Bouncy, { onPress: stir, disabled: phase !== "mix", label: "tál", testID: phase === "mix" ? "answer" : "mcontainer", style: { width: cs, height: cs } },
-        h(Animated.View, { style: { width: cs, height: cs, alignItems: "center", justifyContent: "center", transform: [{ rotate: wig.interpolate({ inputRange: [-1, 1], outputRange: ["-7deg", "7deg"] }) }] } },
+        h(Animated.View, { style: { width: cs, height: cs, alignItems: "center", justifyContent: "center", transform: [{ scale: sq }, { rotate: wig.interpolate({ inputRange: [-1, 1], outputRange: ["-7deg", "7deg"] }) }] } },
           h(UI.Pic, { w: wordOf(beat.into), size: cs }),
-          inside.map((id, k) => h(View, { key: k, pointerEvents: "none", style: { position: "absolute", left: cs * (0.2 + ((k * 37) % 50) / 100), top: cs * (0.12 + ((k * 23) % 26) / 100) } }, h(View, { style: { width: cs * 0.27, height: cs * 0.27, borderRadius: cs * 0.135, backgroundColor: "#FFFFFF", borderWidth: 3, borderColor: "#FFD6E8", overflow: "hidden", alignItems: "center", justifyContent: "center" } }, h(UI.Pic, { w: wordOf(id), size: cs * 0.19 }))))))),
+          inside.map((id, k) => h(View, { key: k, pointerEvents: "none", style: { position: "absolute", left: cs * (0.2 + ((k * 37) % 50) / 100), top: cs * (0.12 + ((k * 23) % 26) / 100) } }, h(Pl.PopIn, null, h(View, { style: { width: cs * 0.27, height: cs * 0.27, borderRadius: cs * 0.135, backgroundColor: "#FFFFFF", borderWidth: 3, borderColor: "#FFD6E8", overflow: "hidden", alignItems: "center", justifyContent: "center" } }, h(UI.Pic, { w: wordOf(id), size: cs * 0.19 })))))))),
       phase === "fill" ? h(View, { pointerEvents: "none", style: { position: "absolute", left: cx0 + cs - 64, top: cy0 - 6, width: 76, height: 76, borderRadius: 38, backgroundColor: "#D6336C", alignItems: "center", justifyContent: "center" } },
-        h(Text, { style: { fontFamily: Th.F.bold, fontSize: 30, color: "#FFFFFF" }, testID: "mcount" }, cnt + "/" + cur.n)) : null,
+        h(Pl.PopIn, { key: si + "-" + cnt }, h(Text, { style: { fontFamily: Th.F.bold, fontSize: 30, color: "#FFFFFF" }, testID: "mcount" }, cnt + "/" + cur.n))) : null,
       phase === "mix" ? h(View, { pointerEvents: "none", style: { position: "absolute", left: cx0 + cs * 0.62, top: cy0 + cs * 0.55 } }, h(Pl.Pulse, { on: true }, h(Text, { style: { fontSize: 56 } }, "👆"))) : null,
       phase === "fill" ? tray.map((id, k) => {
         const x = (area.w - (tray.length * s + (tray.length - 1) * 14)) / 2 + k * (s + 14);
-        return h(Drag, { key: id + "-" + (id === cur.item ? gen : 0) + "-" + si, testID: "mdrag-" + id, x, y: ty, w: s, hgt: s,
+        return h(Drag, { key: id + "-" + (id === cur.item ? gen : 0) + "-" + si, testID: "mdrag-" + id, x, y: ty, w: s, hgt: s, delay: gen || si ? 0 : k * 70,
           onDrop: (px, py) => (id === steps[st.current.si].item && px > cx0 - 10 && px < cx0 + cs + 10 && py > cy0 - 10 && py < cy0 + cs + 10 ? { x: cx0 + cs / 2 - s / 2, y: cy0 + cs * 0.3 - s / 2 } : null),
           onLanded: () => landed(id) },
           h(View, { style: card({ width: s, height: s }) }, h(UI.Pic, { w: wordOf(id), size: s * 0.82 })));
