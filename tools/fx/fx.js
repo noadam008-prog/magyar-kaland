@@ -106,6 +106,40 @@ __d(function (g, r, i, a, m, e, d) {
 .mk-jump{transform-origin:50% 100%;animation:mk-jump .8s cubic-bezier(.3,.7,.4,1) both}
 @keyframes mk-puff{0%{transform:translate(0,0) scale(.3);opacity:.95}100%{transform:translate(var(--dx),var(--dy)) scale(1.2);opacity:0}}
 .mk-puff{position:absolute;border-radius:50%;animation:mk-puff .7s ease-out both;pointer-events:none}
+@keyframes mk-fall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),var(--h)) rotate(var(--r))}}
+@keyframes mk-rise{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),var(--h));opacity:0}}
+@keyframes mk-shoot{0%,80%{transform:translate(0,0) rotate(20deg);opacity:0}83%{opacity:1}92%{transform:translate(220px,80px) rotate(20deg);opacity:0}100%{opacity:0}}
+@keyframes mk-sway{0%{transform:rotate(-14deg)}100%{transform:rotate(14deg)}}
+@keyframes rg-sing{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(6deg) translateY(-3px)}}
+.act-sing .rg-head{animation:rg-sing .9s ease-in-out infinite}
+.act-sing .rg-armR{animation:rg-gest .9s ease-in-out infinite}
+.act-sing .rg-armL{animation:rg-upL 1.8s ease-in-out infinite}
+@keyframes rg-note{0%{transform:translate(0,0) rotate(-10deg) scale(.5);opacity:0}20%{opacity:1}100%{transform:translate(var(--hx),calc(var(--s)*-.6)) rotate(15deg) scale(1.1);opacity:0}}
+.rg-note{position:absolute;top:12%;font:900 20px system-ui,sans-serif;color:#7048E8;text-shadow:0 0 3px #fff,0 0 3px #fff;animation:rg-note 1.8s ease-out infinite}
+@keyframes rg-dancebody{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.act-dance .rg-body{animation:rg-dancebody .72s ease-in-out infinite}
+.act-dance .rg-head{animation:rg-dancebody .72s ease-in-out infinite reverse}
+@keyframes rg-surp{0%{transform:translateY(0) scale(1)}25%{transform:translateY(-16%) scale(.95,1.08)}55%{transform:translateY(0) scale(1.06,.94)}75%,100%{transform:translateY(0) scale(1)}}
+.act-surprised .mk-pose{animation:rg-surp 1.6s ease-out infinite}
+.act-surprised .rg-armL{animation:none;transform:rotate(120deg)}
+.act-surprised .rg-armR{animation:none;transform:rotate(-120deg)}
+@keyframes rg-tremble{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.act-scared .mk-pose{animation:rg-tremble .12s linear infinite}
+.act-scared .rg-armL{animation:none;transform:rotate(-150deg) translateX(10px)}
+.act-scared .rg-armR{animation:none;transform:rotate(150deg) translateX(-10px)}
+@keyframes rg-stomp{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-4%) scale(1)}60%{transform:translateY(0) scale(1.05,.95)}}
+.act-angry .mk-pose{animation:rg-stomp .5s ease-in infinite}
+.act-angry .rg-armL{animation:none;transform:rotate(30deg)}
+.act-angry .rg-armR{animation:none;transform:rotate(-30deg)}
+.act-angry .rg-head{animation:rg-shake .5s ease-in-out infinite}
+@keyframes rg-drive{0%,100%{transform:translateX(-14%) translateY(0)}50%{transform:translateX(14%) translateY(-3%)}}
+.act-drive .mk-pose{animation:rg-drive 1.4s ease-in-out infinite}
+@keyframes rg-sail{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-4%)}}
+.act-sail .mk-pose{animation:rg-sail 2s ease-in-out infinite}
+@keyframes rg-fly{0%,100%{transform:translate(-12%,0) rotate(-4deg)}50%{transform:translate(12%,-20%) rotate(4deg)}}
+.act-fly .mk-pose{animation:rg-fly 2.4s ease-in-out infinite}
+.act-fly .rg-armL{animation:rg-upL .3s ease-in-out infinite}
+.act-fly .rg-armR{animation:rg-upR .3s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.mk-spot,.mk-jump,.mk-puff,.mk-rig *,.mk-gate *,.mk-kb,.mk-cloud,.mk-beam,.mk-beam2,.mk-mote,.mk-flick,.mk-sweep,.mk-open,.mk-breathe,.mk-shadow,.mk *{animation:none!important}}
 `;
   if (typeof document !== "undefined" && !document.getElementById("mk-fx")) {
@@ -116,13 +150,34 @@ __d(function (g, r, i, a, m, e, d) {
   const hash = (str) => [...String(str)].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 9973, 7);
 
   // what each place gets; positions are fractions of the scene
+  const SUN = (x, y) => [x / 400, y / 600];
   const PLACE = {
-    gate: { out: true, sun: [0.9, 0.09], clouds: 3, birds: 2, flutter: [[0.2, 0.8], [0.82, 0.86]] },
-    garden: { out: true, sun: [0.86, 0.1], clouds: 3, birds: 1, flutter: [[0.3, 0.8], [0.7, 0.84]] },
+    gate: { out: true, sun: SUN(330, 70), clouds: 3, birds: 2, flutter: [[0.2, 0.8], [0.82, 0.86]] },
+    garden: { out: true, sun: SUN(330, 70), clouds: 3, birds: 1, flutter: [[0.3, 0.8], [0.7, 0.84]] },
+    park: { out: true, sun: SUN(330, 70), clouds: 2, birds: 2, flutter: [[0.25, 0.78]] },
+    farm: { out: true, sun: SUN(340, 60), clouds: 2, birds: 2, flutter: [[0.7, 0.82]] },
+    beach: { out: true, sun: SUN(330, 70), clouds: 2, birds: 3 },
+    zoo: { out: true, sun: SUN(320, 80), clouds: 2, birds: 1, flutter: [[0.2, 0.8]] },
+    street: { out: true, clouds: 2, birds: 2 },
+    market: { out: true, clouds: 2, birds: 1 },
+    station: { out: true, clouds: 2, birds: 1 },
+    airport: { out: true, clouds: 3, birds: 1 },
+    tokyo: { out: true, clouds: 2, birds: 2, petals: 14 },
+    mountain: { out: true, clouds: 3, birds: 2 },
+    forest: { out: true, clouds: 1, birds: 1, leaves: 10, flutter: [[0.3, 0.75], [0.75, 0.8]] },
+    snow: { out: true, clouds: 2, flakes: 34, still: true },
+    winter: { flakes: 28, still: true, dust: 0 },
+    space: { stars: 26, still: true },
+    underwater: { bubbles: 18, rays: true, still: true },
     hall: { beams: [[0.13, 0.1, 1], [0.87, 0.1, -1]], candles: [[0.335, 0.3], [0.64, 0.3]], dust: 16 },
     throne: { beams: [[0.5, -0.04, 0]], dust: 14, spot: [0.5, 0.52] },
     kitchen: { beams: [[0.5, 0.0, 0]], dust: 12 },
     bedroom: { beams: [[0.78, 0.12, -1]], dust: 12 },
+    ballroom: { lights: 3, sparkle: 18, dust: 0 },
+    ballroom_c: { lights: 3, sparkle: 18, dust: 0 },
+    circus: { lights: 2, sparkle: 14, dust: 0 },
+    puppet: { lights: 1, dust: 8 },
+    cave: { dust: 16, glow: true },
   };
   const INDOOR = { beams: [[0.5, 0, 0]], dust: 12 };
 
@@ -138,10 +193,23 @@ __d(function (g, r, i, a, m, e, d) {
         for (let k = 0; k < 7; k++) { const x = R(), y = 0.45 + R() * 0.45, A = () => (R() - 0.5) * 60 + "px"; out.push(el("div", { key: "ff" + k, className: "mk", style: { left: px(x), top: py(y), width: 5, height: 5, borderRadius: 5, background: "#FFF3A0", boxShadow: "0 0 10px 4px #FFE06688", "--ax": A(), "--ay": A(), "--bx": A(), "--by": A(), "--cx": A(), "--cy": A(), animation: `mk-fly ${7 + R() * 6}s ease-in-out ${-R() * 6}s infinite, mk-twinkle ${1.6 + R() * 2}s ease-in-out ${-R() * 2}s infinite` } })); }
         return out;
       }
+      // weather and other things that fall or rise
+      const fall = (n, kind) => { for (let k = 0; k < n; k++) { const dur = (kind === "flake" ? 7 : 9) + R() * 6, s = kind === "flake" ? 4 + R() * 6 : 9 + R() * 7, col = kind === "flake" ? "#FFFFFF" : kind === "petal" ? (k % 2 ? "#FFC9DE" : "#FFE0EC") : ["#F59F00", "#E8590C", "#94D82D"][k % 3];
+        out.push(el("div", { key: kind + k, className: "mk", style: { left: px(R() * 1.1 - 0.05), top: -20, width: s, height: kind === "flake" ? s : s * 0.7, borderRadius: kind === "flake" ? "50%" : "70% 0 70% 0", background: col, boxShadow: kind === "flake" ? "0 0 4px #FFFFFF" : "none", opacity: 0.9, "--dx": (R() - 0.5) * 90 + "px", "--h": H + 40 + "px", "--r": (R() - 0.5) * 720 + "deg", animation: `mk-fall ${dur}s linear ${-R() * dur}s infinite` } })); } };
+      if (cfg.flakes) fall(cfg.flakes, "flake");
+      if (cfg.leaves) fall(cfg.leaves, "leaf");
+      if (cfg.petals) fall(cfg.petals, "petal");
+      for (let k = 0; k < (cfg.stars ?? 0); k++) { const s = 2 + R() * 4; out.push(el("div", { key: "sx" + k, className: "mk", style: { left: px(R()), top: py(R() * 0.8), width: s, height: s, borderRadius: s, background: "#FFF9DB", boxShadow: "0 0 8px 3px #FFF3BF88", animation: `mk-twinkle ${1.6 + R() * 3}s ease-in-out ${-R() * 4}s infinite` } })); }
+      if (cfg.stars) { const dur = 9; out.push(el("div", { key: "shoot", className: "mk", style: { left: px(0.1), top: py(0.12), width: 70, height: 3, borderRadius: 3, background: "linear-gradient(90deg, rgba(255,255,255,0), #FFFFFF)", animation: `mk-shoot ${dur}s ease-in ${-3}s infinite` } })); }
+      for (let k = 0; k < (cfg.bubbles ?? 0); k++) { const s = 5 + R() * 12, dur = 6 + R() * 7; out.push(el("div", { key: "bb" + k, className: "mk", style: { left: px(R()), top: py(0.95), width: s, height: s, borderRadius: s, border: "2px solid rgba(255,255,255,.85)", background: "radial-gradient(circle at 30% 30%, rgba(255,255,255,.9) 10%, rgba(255,255,255,.15) 40%)", "--dx": (R() - 0.5) * 50 + "px", "--h": -(H * (0.6 + R() * 0.4)) + "px", animation: `mk-rise ${dur}s ease-in ${-R() * dur}s infinite` } })); }
+      if (cfg.rays) [0.2, 0.5, 0.78].forEach((x, k) => out.push(el("div", { key: "uw" + k, className: "mk mk-beam2", style: { left: px(x) - w * 0.12, top: -10, width: w * 0.24, height: H * 0.9, background: "linear-gradient(180deg, rgba(220,250,255,.6), rgba(220,250,255,0))", clipPath: "polygon(35% 0, 65% 0, 100% 100%, 0 100%)", transform: `skewX(${(k - 1) * 12}deg)`, transformOrigin: "50% 0", animationDelay: -k * 2 + "s" } })));
+      for (let k = 0; k < (cfg.lights ?? 0); k++) { const cols = ["rgba(255,230,140,.55)", "rgba(255,170,220,.5)", "rgba(170,210,255,.5)"]; out.push(el("div", { key: "lt" + k, className: "mk", style: { left: px((k + 0.5) / cfg.lights) - w * 0.2, top: -10, width: w * 0.4, height: H * 1.05, background: `linear-gradient(180deg, ${cols[k % 3]}, rgba(255,255,255,0) 90%)`, clipPath: "polygon(42% 0, 58% 0, 100% 100%, 0 100%)", transformOrigin: "50% 0", mixBlendMode: "screen", animation: `mk-sway ${4 + k}s ease-in-out ${-k * 1.3}s infinite alternate` } })); }
+      for (let k = 0; k < (cfg.sparkle ?? 0); k++) { const s = 6 + R() * 8; out.push(el("div", { key: "sp" + k, className: "mk", style: { left: px(R()), top: py(R() * 0.75), width: s, height: s, background: ["#FFD43B", "#FFFFFF", "#FF8FC8"][k % 3], clipPath: "polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)", animation: `mk-twinkle ${1.4 + R() * 2.4}s ease-in-out ${-R() * 3}s infinite` } })); }
+      if (cfg.glow) [0.15, 0.85].forEach((x, k) => { const s = w * 0.5; out.push(el("div", { key: "gl" + k, className: "mk mk-flick", style: { left: px(x) - s / 2, top: py(0.35) - s / 2, width: s, height: s, borderRadius: s, background: "radial-gradient(circle, rgba(255,200,110,.6), rgba(255,170,70,0) 65%)", animationDelay: -k * 0.7 + "s" } })); });
       if (cfg.out) {
-        const [sx, sy] = cfg.sun, sr = w * 0.5;
-        out.push(el("div", { key: "rays", className: "mk", style: { left: px(sx) - sr, top: py(sy) - sr, width: sr * 2, height: sr * 2, borderRadius: sr, background: "repeating-conic-gradient(from 0deg, rgba(255,236,150,.34) 0deg 9deg, rgba(255,236,150,0) 9deg 24deg)", WebkitMaskImage: "radial-gradient(circle, #000 12%, transparent 68%)", maskImage: "radial-gradient(circle, #000 12%, transparent 68%)", animation: "mk-spin 70s linear infinite" } }));
-        out.push(el("div", { key: "sung", className: "mk", style: { left: px(sx) - sr * 0.55, top: py(sy) - sr * 0.55, width: sr * 1.1, height: sr * 1.1, borderRadius: sr, background: "radial-gradient(circle, rgba(255,246,190,.95), rgba(255,236,150,.35) 45%, rgba(255,236,150,0) 70%)", animation: "mk-glow 5s ease-in-out infinite" } }));
+        const [sx, sy] = cfg.sun ?? [0, 0], sr = w * 0.5;
+        if (cfg.sun) out.push(el("div", { key: "rays", className: "mk", style: { left: px(sx) - sr, top: py(sy) - sr, width: sr * 2, height: sr * 2, borderRadius: sr, background: "repeating-conic-gradient(from 0deg, rgba(255,236,150,.34) 0deg 9deg, rgba(255,236,150,0) 9deg 24deg)", WebkitMaskImage: "radial-gradient(circle, #000 12%, transparent 68%)", maskImage: "radial-gradient(circle, #000 12%, transparent 68%)", animation: "mk-spin 70s linear infinite" } }));
+        if (cfg.sun) out.push(el("div", { key: "sung", className: "mk", style: { left: px(sx) - sr * 0.55, top: py(sy) - sr * 0.55, width: sr * 1.1, height: sr * 1.1, borderRadius: sr, background: "radial-gradient(circle, rgba(255,246,190,.95), rgba(255,236,150,.35) 45%, rgba(255,236,150,0) 70%)", animation: "mk-glow 5s ease-in-out infinite" } }));
         for (let k = 0; k < (cfg.clouds ?? 0); k++) {
           const cw = w * (0.3 + R() * 0.22), dur = 46 + R() * 40;
           out.push(el("div", { key: "cl" + k, className: "mk mk-cloud", style: { left: 0, top: py(0.03 + k * 0.085 + R() * 0.03), width: cw, height: cw * 0.42, "--w": w + 20 + "px", animationDuration: dur + "s", animationDelay: -R() * dur + "s", opacity: 0.92 } },
@@ -156,9 +224,11 @@ __d(function (g, r, i, a, m, e, d) {
         }
         (cfg.flutter ?? []).forEach(([x, y], k) => { const A = () => (R() - 0.5) * 70 + "px"; out.push(el("div", { key: "bf" + k, className: "mk", style: { left: px(x), top: py(y), "--ax": A(), "--ay": A(), "--bx": A(), "--by": A(), "--cx": A(), "--cy": A(), animation: `mk-fly ${8 + R() * 5}s ease-in-out ${-R() * 5}s infinite` } },
           el("svg", { width: 18, height: 14, viewBox: "0 0 18 14", style: { animation: "mk-flap .32s ease-in-out infinite" } }, el("ellipse", { cx: 5, cy: 6, rx: 4.5, ry: 5.5, fill: k % 2 ? "#FF8FC8" : "#FFD43B" }), el("ellipse", { cx: 13, cy: 6, rx: 4.5, ry: 5.5, fill: k % 2 ? "#FF8FC8" : "#FFD43B" }), el("rect", { x: 8.2, y: 2, width: 1.6, height: 10, rx: 0.8, fill: "#5C3D2E" })))); });
-        for (let k = 0; k < 10; k++) { const s = 3 + R() * 3, dur = 7 + R() * 7; out.push(el("div", { key: "po" + k, className: "mk mk-mote", style: { left: px(R()), top: py(0.55 + R() * 0.4), width: s, height: s, background: "#FFFFFF", boxShadow: "0 0 6px 2px #FFFFFFAA", "--o": 0.8, "--dx": (R() - 0.3) * 80 + "px", "--dy": -(30 + R() * 80) + "px", animationDuration: dur + "s", animationDelay: -R() * dur + "s" } })); }
+        for (let k = 0; k < (cfg.still ? 0 : 10); k++) { const s = 3 + R() * 3, dur = 7 + R() * 7; out.push(el("div", { key: "po" + k, className: "mk mk-mote", style: { left: px(R()), top: py(0.55 + R() * 0.4), width: s, height: s, background: "#FFFFFF", boxShadow: "0 0 6px 2px #FFFFFFAA", "--o": 0.8, "--dx": (R() - 0.3) * 80 + "px", "--dy": -(30 + R() * 80) + "px", animationDuration: dur + "s", animationDelay: -R() * dur + "s" } })); }
         return out;
       }
+      if (cfg.still || cfg.lights) { for (let k = 0; k < (cfg.dust ?? 0); k++) { const s = 2.5 + R() * 3.5, dur = 8 + R() * 9; out.push(el("div", { key: "mo" + k, className: "mk mk-mote", style: { left: px(R()), top: py(0.12 + R() * 0.75), width: s, height: s, background: "#FFF6D6", boxShadow: "0 0 6px 2px rgba(255,240,190,.75)", "--o": 0.6, "--dx": (R() - 0.5) * 70 + "px", "--dy": -(25 + R() * 70) + "px", animationDuration: dur + "s", animationDelay: -R() * dur + "s" } })); } return out; }
+      if (cfg.glow) { for (let k = 0; k < (cfg.dust ?? 0); k++) { const s = 2.5 + R() * 3, dur = 8 + R() * 9; out.push(el("div", { key: "mo" + k, className: "mk mk-mote", style: { left: px(R()), top: py(0.2 + R() * 0.7), width: s, height: s, background: "#FFD8A8", boxShadow: "0 0 6px 2px rgba(255,190,110,.7)", "--o": 0.7, "--dx": (R() - 0.5) * 60 + "px", "--dy": -(25 + R() * 60) + "px", animationDuration: dur + "s", animationDelay: -R() * dur + "s" } })); } return out; }
       (cfg.beams ?? []).forEach(([x, y, lean], k) => {
         const bw = w * 0.34;
         out.push(el("div", { key: "bm" + k, className: "mk mk-beam2", style: { left: px(x) - bw / 2, top: py(y), width: bw, height: H * 0.95, background: "linear-gradient(180deg, rgba(255,244,200,.55), rgba(255,244,200,.16) 55%, rgba(255,244,200,0))", clipPath: "polygon(28% 0, 72% 0, 100% 100%, 0 100%)", transform: `skewX(${lean * -16}deg)`, transformOrigin: "50% 0", animationDelay: -k * 2.3 + "s" } }));
@@ -272,7 +342,7 @@ __d(function (g, r, i, a, m, e, d) {
   }
   const HEART = `<svg viewBox="0 0 20 20" width="100%" height="100%"><path d="M10 17 L2.5 9.5 a4.4 4.4 0 0 1 7.5 -4 a4.4 4.4 0 0 1 7.5 4 z" fill="#FF6B9D" stroke="#C2255C" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 
-  function Actor({ id, size, act = "idle", mood = "idle", kick = 0, xml, speaker, said, x = 0.5, sceneW = 0, noWalk }) {
+  function Actor({ id, size, act = "idle", mood = "idle", kick = 0, xml, speaker, said, x = 0.5, sceneW = 0, noWalk, over }) {
     const box = useRef(null), walker = useRef(null);
     const speaking = useSpeaking();
     const talking = !!speaker && speaking;
@@ -307,12 +377,14 @@ __d(function (g, r, i, a, m, e, d) {
     // a little jump when she is touched
     useEffect(() => { const wk = walker.current; if (kick && wk && wk.animate) wk.animate([{ transform: "translateY(0) scale(1,1)" }, { transform: `translateY(${-size * 0.2}px) scale(.95,1.07)`, offset: 0.4 }, { transform: "translateY(0) scale(1.07,.93)", offset: 0.8 }, { transform: "translateY(0) scale(1,1)" }], { duration: 480, easing: "ease-out" }); }, [kick]);
     const layer = (name, h) => (h ? el("div", { key: name, className: "ly " + name + (name === "base" ? "" : " off"), dangerouslySetInnerHTML: { __html: h } }) : null);
-    return el("div", { ref: walker, style: { width: size, height: size, opacity: act === "gone" ? 0 : 1 } },
+    return el("div", { ref: walker, style: { position: "relative", width: size, height: size, opacity: act === "gone" ? 0 : 1 } },
       el("div", { ref: box, className: "mk-rig act-" + act + (talking ? " talk" : "") + (gesture ? " " + gesture : "") + (id === "kutya" ? " fast" : ""), style: { width: size, height: size, "--s": size + "px" } },
         el("div", { className: "mk-pose" }, layer("base", html.base), layer("blink", html.blink), layer("talk", html.talk)),
         act === "sad" ? [el("div", { key: "t1", className: "rg-tear", style: { left: "30%", top: "46%" } }), el("div", { key: "t2", className: "rg-tear", style: { left: "63%", top: "46%", animationDelay: "-.75s" } })] : null,
         act === "sleep" ? [0, 1, 2].map((k) => el("div", { key: "z" + k, className: "rg-z", style: { animationDelay: -k * 0.9 + "s" } }, "z")) : null,
-        act === "happy" || act === "drink" || act === "eat" ? [0, 1, 2].map((k) => el("div", { key: "h" + k, className: "rg-heart", style: { left: 20 + k * 26 + "%", "--hx": (k - 1) * 14 + "px", animationDelay: -k * 0.55 + "s" }, dangerouslySetInnerHTML: { __html: HEART } })) : null));
+        act === "happy" || act === "drink" || act === "eat" ? [0, 1, 2].map((k) => el("div", { key: "h" + k, className: "rg-heart", style: { left: 20 + k * 26 + "%", "--hx": (k - 1) * 14 + "px", animationDelay: -k * 0.55 + "s" }, dangerouslySetInnerHTML: { __html: HEART } })) : null,
+        act === "sing" || act === "dance" ? [0, 1, 2].map((k) => el("div", { key: "n" + k, className: "rg-note", style: { left: 18 + k * 28 + "%", "--hx": (k - 1) * 16 + "px", animationDelay: -k * 0.6 + "s" } }, k % 2 ? "\u266B" : "\u266A")) : null),
+      over ?? null);
   }
 
   // everything in the scene sits on this stage, so the camera can push in and each new place can arrive smoothly
@@ -361,5 +433,5 @@ __d(function (g, r, i, a, m, e, d) {
   }
   e.Spot = Spot; e.JumpOut = JumpOut;
   e.Back = Back; e.Front = Front; e.Camera = Camera; e.Shadow = Shadow; e.Actor = Actor; e.Stage = Stage; e.Gate = Gate;
-  e.on = (lessonId) => lessonId === "csalad";
+  e.on = () => true;
 }, 7005, [89]);
