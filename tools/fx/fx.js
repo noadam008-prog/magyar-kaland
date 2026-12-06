@@ -100,7 +100,13 @@ __d(function (g, r, i, a, m, e, d) {
 .mk-gate.open .in{opacity:1;animation:gt-glow 1s ease-in-out infinite}
 @keyframes gt-flag{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-8deg) scaleX(.86)}}
 .mk-gate .fl{animation:gt-flag 1.1s ease-in-out infinite}
-@media (prefers-reduced-motion: reduce){.mk-rig *,.mk-gate *,.mk-kb,.mk-cloud,.mk-beam,.mk-beam2,.mk-mote,.mk-flick,.mk-sweep,.mk-open,.mk-breathe,.mk-shadow,.mk *{animation:none!important}}
+@keyframes sp-rustle{0%,84%,100%{transform:rotate(0) scale(1,1)}87%{transform:rotate(-5deg) scale(1.03,.97)}90%{transform:rotate(5deg) scale(.98,1.02)}93%{transform:rotate(-3deg)}96%{transform:rotate(2deg)}}
+.mk-spot{transform-origin:50% 100%;animation:sp-rustle 4.2s ease-in-out infinite}
+@keyframes mk-jump{0%{transform:translateY(70%) scale(.25);opacity:0}18%{opacity:1}48%{transform:translateY(-38%) scale(.96,1.06)}74%{transform:translateY(0) scale(1.1,.88)}88%{transform:translateY(-5%) scale(.97,1.03)}100%{transform:translateY(0) scale(1)}}
+.mk-jump{transform-origin:50% 100%;animation:mk-jump .8s cubic-bezier(.3,.7,.4,1) both}
+@keyframes mk-puff{0%{transform:translate(0,0) scale(.3);opacity:.95}100%{transform:translate(var(--dx),var(--dy)) scale(1.2);opacity:0}}
+.mk-puff{position:absolute;border-radius:50%;animation:mk-puff .7s ease-out both;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.mk-spot,.mk-jump,.mk-puff,.mk-rig *,.mk-gate *,.mk-kb,.mk-cloud,.mk-beam,.mk-beam2,.mk-mote,.mk-flick,.mk-sweep,.mk-open,.mk-breathe,.mk-shadow,.mk *{animation:none!important}}
 `;
   if (typeof document !== "undefined" && !document.getElementById("mk-fx")) {
     const st = document.createElement("style"); st.id = "mk-fx"; st.textContent = CSS; document.head.appendChild(st);
@@ -266,7 +272,7 @@ __d(function (g, r, i, a, m, e, d) {
   }
   const HEART = `<svg viewBox="0 0 20 20" width="100%" height="100%"><path d="M10 17 L2.5 9.5 a4.4 4.4 0 0 1 7.5 -4 a4.4 4.4 0 0 1 7.5 4 z" fill="#FF6B9D" stroke="#C2255C" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 
-  function Actor({ id, size, act = "idle", mood = "idle", kick = 0, xml, speaker, said, x = 0.5, sceneW = 0 }) {
+  function Actor({ id, size, act = "idle", mood = "idle", kick = 0, xml, speaker, said, x = 0.5, sceneW = 0, noWalk }) {
     const box = useRef(null), walker = useRef(null);
     const speaking = useSpeaking();
     const talking = !!speaker && speaking;
@@ -285,13 +291,13 @@ __d(function (g, r, i, a, m, e, d) {
       loop(); return () => clearTimeout(t);
     }, [talking, html]);
     // a "no" shakes the head, a "yes" nods
-    const gesture = speaker && said ? (/^(nem|nincs)\b/i.test(said) ? "g-shake" : /^(igen|jó|persze)\b/i.test(said) ? "g-nod" : "") : "";
+    const gesture = speaker && said ? (/(^|[\s?!.,])(nem|nincs)([\s?!.,]|$)/i.test(said) ? "g-shake" : /^(igen|jó|persze)([\s?!.,]|$)/i.test(said) ? "g-nod" : "") : "";
     // walk in from the nearer side when first seen, and waddle whenever she moves to a new spot
     const lastX = useRef(null);
     useEffect(() => {
       const wk = walker.current, b = box.current; if (!wk || !b || !wk.animate) return;
       const first = lastX.current === null, moved = !first && Math.abs(lastX.current - x) > 0.02; lastX.current = x;
-      if (!first && !moved) return;
+      if (noWalk || (!first && !moved)) return;
       b.classList.add("walk");
       let dur = 560;
       if (first && sceneW) { const from = x < 0.5 ? -(x * sceneW + size) : (1 - x) * sceneW + size; dur = 650 + Math.abs(from) * 1.6; wk.animate([{ transform: `translateX(${from}px)` }, { transform: "translateX(0)" }], { duration: dur, easing: "cubic-bezier(.25,.6,.3,1)", delay: 380 + x * 300, fill: "backwards" }); dur += 380 + x * 300; }
@@ -339,6 +345,21 @@ __d(function (g, r, i, a, m, e, d) {
     return el("div", { ref, className: "mk-gate", onPointerDown: open, style: { width: size, height: size, filter: "drop-shadow(0 6px 5px rgba(60,30,90,.22))" }, dangerouslySetInnerHTML: { __html: svg } });
   }
 
+
+  // hiding places: they rustle now and then, and shake when touched
+  function Spot({ delay = 0, children }) {
+    const ref = useRef(null);
+    const shake = () => { const n = ref.current; if (n && n.animate) n.animate([{ transform: "rotate(0)" }, { transform: "rotate(-10deg) scale(1.06,.94)" }, { transform: "rotate(9deg)" }, { transform: "rotate(-6deg)" }, { transform: "rotate(3deg)" }, { transform: "rotate(0)" }], { duration: 520, easing: "ease-out" }); };
+    return el("div", { ref, className: "mk-spot", onPointerDown: shake, style: { animationDelay: -(delay * 1.37) + "s" } }, children);
+  }
+  // someone found: jumps up out of the hiding place in a puff of dust
+  function JumpOut({ size, children }) {
+    const puffs = useMemo(() => Array.from({ length: 9 }, (_, k) => { const a = Math.PI * (1.05 + (k / 8) * 0.9), d = size * (0.35 + Math.random() * 0.25), s = size * (0.14 + Math.random() * 0.1); return { k, s, dx: Math.cos(a) * d + "px", dy: Math.sin(a) * d * 0.7 + "px", c: k % 3 ? "#FFFFFF" : "#FFE8A3" }; }), [size]);
+    return el("div", { style: { position: "relative", width: size, height: size } },
+      puffs.map((p) => el("div", { key: p.k, className: "mk-puff", style: { left: size / 2 - p.s / 2, top: size * 0.95 - p.s / 2, width: p.s, height: p.s, background: p.c, boxShadow: "0 0 6px rgba(255,255,255,.8)", "--dx": p.dx, "--dy": p.dy, } })),
+      el("div", { className: "mk-jump" }, children));
+  }
+  e.Spot = Spot; e.JumpOut = JumpOut;
   e.Back = Back; e.Front = Front; e.Camera = Camera; e.Shadow = Shadow; e.Actor = Actor; e.Stage = Stage; e.Gate = Gate;
   e.on = (lessonId) => lessonId === "csalad";
 }, 7005, [89]);

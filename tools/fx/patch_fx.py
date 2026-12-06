@@ -1,6 +1,6 @@
 import re,hashlib,subprocess
 R='/home/user/magyar-kaland/'
-subprocess.run(['git','-C',R,'checkout','-q','origin/main','--','app.js'],check=True)
+subprocess.run(['git','-C',R,'checkout','-q','ca660f352baa157fdc937b6e0b71ce6df41dbce2','--','app.js'],check=True)
 s=open(R+'app.js').read()
 fx=open('fx.js').read()
 def rep(a,b):
@@ -22,6 +22,11 @@ new='''            fx ? h('''+F+'''.Shadow, { size: As, delay: c.x * 3 }) : null
 rep(old,new)
 rep('''backgroundColor: world.night ? "#2B2D5B" : P.bg }, onLayout }, ...kids,''','''backgroundColor: world.night ? "#2B2D5B" : P.bg }, onLayout }, ...(fx ? [h('''+F+'''.Stage, { key: "stage", place: world.place, night: !!world.night }, ...kids)] : kids),
         fx && geo ? h('''+F+'''.Front, { key: "fxf", place: world.place, night: !!world.night, w: geo.w, H: geo.h, ground: geo.ground }) : null,''')
+
+old2='''out ? h(View, { pointerEvents: "none", style: { position: "absolute", top: -size * 0.45 } }, h(Actor, { id: sp.hide, size: size * 0.8, act: "happy", kick: kicks[sp.hide] ?? 0 })) : null,'''
+new2='''out ? h(View, { pointerEvents: "none", style: { position: "absolute", top: -size * 0.45 } }, fx && HAS_ART[sp.hide] ? h('''+F+'''.JumpOut, { size: size * 0.8 }, h('''+F+'''.Actor, { id: sp.hide, size: size * 0.8, act: "happy", mood: "happy", kick: kicks[sp.hide] ?? 0, xml: (m) => charXml(sp.hide, m, outfit), speaker: cap?.who === sp.hide, said: cap?.text, noWalk: true })) : h(Actor, { id: sp.hide, size: size * 0.8, act: "happy", kick: kicks[sp.hide] ?? 0 })) : null,'''
+rep(old2,new2)
+rep('''sp.pic ? h(L.EntityPic, { id: sp.pic, size }) : h(Thing, { id: "spot", e: sp.e, size }))),''', '''fx ? h('''+F+'''.Spot, { delay: i }, sp.pic ? h(L.EntityPic, { id: sp.pic, size }) : h(Thing, { id: "spot", e: sp.e, size })) : sp.pic ? h(L.EntityPic, { id: sp.pic, size }) : h(Thing, { id: "spot", e: sp.e, size }))),''')
 open(R+'app.js','w').write(s)
 hsh=hashlib.sha1(s.encode()).hexdigest()[:10]
 for f in ('index.html','sw.js'):
