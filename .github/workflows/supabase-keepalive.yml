@@ -1,11 +1,12 @@
-# Supabase pauses free projects after 7 days without activity. This reads her progress record every 3 days
-# so the progress sync between her iPhone and iPad keeps working. The key is the public (publishable) key
-# that the app itself already uses; it can only call the two progress functions.
+# Supabase pauses free projects after 7 days without activity. Once a day this reads her progress record and
+# writes a small note into a separate test record, so the database sees real reads and writes and the progress
+# sync between her iPhone and iPad keeps working. The key is the public (publishable) key that the app itself
+# already uses; it can only call the two progress functions. Her own record is only read, never written.
 name: Keep progress sync awake
 
 on:
   schedule:
-    - cron: "23 4 */3 * *"
+    - cron: "23 4 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -25,7 +26,13 @@ jobs:
               -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
               -d '{"p_code":"CTN2FVAB"}')
             echo "Supabase answered: HTTP $code"
-            [ "$code" = "200" ] && exit 0
+            if [ "$code" = "200" ]; then
+              w=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$URL/rest/v1/rpc/save_progress" \
+                -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+                -d "{\"p_code\":\"TESTTEST\",\"p_data\":{\"keepalive\":\"$(date -u +%FT%TZ)\"}}")
+              echo "Test record write: HTTP $w"
+              exit 0
+            fi
             sleep 20
           done
           echo "Supabase did not answer. If the project was paused, restore it in the Supabase dashboard."
