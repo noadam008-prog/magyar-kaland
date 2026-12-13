@@ -39,6 +39,27 @@ new text with ElevenLabs (voice Noémi, model v3, Hungarian), checks each clip w
 recognition (and re-records it if it is misheard), and packs the clips into
 `packs/lf-<chapter>.mp3`. `{"k": text, "who": "papa"}` makes a character say the line.
 
+## Writing steps
+
+```python
+{"t": "step", "lines": ["Írd le: mama!"], "step": {"t": "trace", "word": "mama"}}
+{"t": "step", "lines": ["Rakd ki: alma!"], "step": {"t": "spell", "words": ["alma"], "n": 1}}
+{"t": "step", "lines": ["Mivel kezdődik a keksz?"], "step": {"t": "letter", "l": "k", "word": "keksz"}}
+```
+
+A step word is a picture word id (`alma`, `zsiraf`, `kenyer`), as used by `find` and `drag` in
+the original lessons; the app shows its picture and its Hungarian spelling. In `spell` she taps
+only letters she has met, the rest are filled in, so each word needs at least one known letter.
+`LETTER_PLAN` in `build.py` lists the new letters of each chapter; a chapter teaches exactly those
+with `letter` steps.
+
+## Check
+
+```sh
+python3 tools/lessons/dump.py ch2            # the original lessons of a chapter, with texts
+python3 tools/lessons/build.py --check ch2   # validate ch2.py without voicing or writing files
+```
+
 ## Build
 
 ```sh

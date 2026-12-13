@@ -26,9 +26,11 @@ def git_show(rev, path):
     return subprocess.run(["git", "show", f"{rev}:{path}"], cwd=ROOT, capture_output=True, check=True).stdout.decode("utf8")
 
 
-def load_chapters():
+def load_chapters(only=()):
     out = []
-    for f in sorted(glob.glob(os.path.join(HERE, "ch*.py"))):
+    for f in sorted(glob.glob(os.path.join(HERE, "ch*.py")), key=lambda f: int(re.sub(r"\D", "", os.path.basename(f)))):
+        if only and os.path.basename(f)[:-3] not in only:
+            continue
         spec = importlib.util.spec_from_file_location(os.path.basename(f)[:-3], f)
         m = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(m)
@@ -36,8 +38,44 @@ def load_chapters():
     return out
 
 
+# New letters per chapter (m, a, p, e come first). A spelling game only lets her tap letters she has met.
+LETTER_PLAN = {"ch1": ["m", "a", "p", "e"], "ch2": ["l", "k"], "ch3": ["i", "c"], "ch4": ["t", "o"], "ch5": ["b", "á", "z"],
+               "ch6": ["h", "é", "j", "sz"], "ch7": ["s", "v"], "ch8": ["n", "gy", "r"], "ch9": ["f", "u", "d"], "ch10": ["zs", "ó"],
+               "ch11": ["cs", "ú"], "ch12": ["g", "ü"], "ch13": ["ő", "í", "ny"], "ch14": ["ly"], "ch15": ["ö"], "ch16": [],
+               "ch17": ["ty"], "ch18": ["ű"]}
+TEXT_KEYS = {"lines", "reply", "prompt", "clip", "say", "copies", "wrongSay", "line"}
+
+
+def strings(v):
+    if isinstance(v, str):
+        yield v
+    elif isinstance(v, list):
+        for x in v:
+            yield from strings(x)
+    elif isinstance(v, dict):
+        for k, x in v.items():
+            if k not in TEXT_KEYS and k != "e":
+                yield from strings(x)
+
+
+def seen_values(lessons):
+    """Every id-like value the original lessons use, per beat type and field."""
+    seen, keys = {}, {}
+    for les in lessons:
+        for b in les.get("beats", []):
+            keys.setdefault(b["t"], set()).update(b)
+            for k, v in b.items():
+                if k in TEXT_KEYS or k == "t":
+                    continue
+                seen.setdefault(k, set()).update(strings(v))
+    return seen, keys
+
+
 def main():
+    check = "--check" in sys.argv
+    only = [a for a in sys.argv[1:] if a.startswith("ch")]
     src = git_show(BASE, "app.js")
+    words = {i: ast.literal_eval(h) for i, h in re.findall(r'\{id:"([a-z0-9_]+)",hu:("(?:[^"\\]|\\.)*")', src)}
     src = patch_engine.patch(src)
     index = json.loads(git_show(BASE, "packs/index.json"))
     cur_index = json.load(open(os.path.join(ROOT, "packs", "index.json")))
@@ -69,12 +107,54 @@ def main():
         return {**v, "k": key_of(v["k"])} if isinstance(v, dict) and "k" in v else key_of(v)
 
     by_id = {l["id"]: l for l in data["lessons"]}
+    seen, beat_keys = seen_values(data["lessons"])
+    seen.setdefault("step", set()).update(["trace", "spell", "letter", "clap", "read", "readsent"])
+    beat_keys["ask"] = set(beat_keys["repeat"])
+    chapter_of = {lid: c["id"] for c in data["chapters"] for lid in c["lessons"]}
+    problems = []
+
+    def label(w):
+        hu = (data["entities"].get(w) or {}).get("hu") or words.get(w)
+        if not hu:
+            problems.append(f"step word {w!r} is not a picture word id")
+            hu = w
+        return hu
+
     chapter_keys = {}
-    for chname, lessons in load_chapters():
+    chapters = load_chapters(only)
+    for chname, lessons in chapters:
         keys = set()
+        want = [l for l in next(c for c in data["chapters"] if c["id"] == chname)["lessons"]]
+        got = [l["id"] for l in lessons]
+        if got != want:
+            problems.append(f"{chname}: lessons must be {want}, got {got}")
         for les in lessons:
             if les["id"] not in by_id:
                 raise SystemExit(f"unknown lesson id {les['id']}")
+            for n, b in enumerate(les["beats"]):
+                where = f"{les['id']} beat {n} ({b.get('t')})"
+                if b.get("t") not in beat_keys:
+                    problems.append(f"{where}: unknown beat type")
+                    continue
+                for k in set(b) - beat_keys[b["t"]] - {"place", "night", "cast", "props", "lines", "prompt"}:
+                    problems.append(f"{where}: field {k!r} is never used on this beat type")
+                for k, v in b.items():
+                    if k in TEXT_KEYS or k == "t":
+                        continue
+                    if k == "step":
+                        if v.get("t") not in seen["step"]:
+                            problems.append(f"{where}: unknown step type {v.get('t')!r}")
+                        continue
+                    for x in strings(v):
+                        if x not in seen.get(k, ()):
+                            problems.append(f"{where}: {k} value {x!r} never appears in the original lessons")
+            kinds = [b["step"]["t"] if b["t"] == "step" else b["t"] for b in les["beats"]]
+            if sum(k in ("trace", "spell", "letter") for k in kinds) < 2:
+                problems.append(f"{les['id']}: fewer than two writing steps")
+            if not 2 <= kinds.count("ask") <= 4 or not 2 <= kinds.count("repeat") <= 5:
+                problems.append(f"{les['id']}: needs 2-4 ask and 2-5 repeat (has {kinds.count('ask')} / {kinds.count('repeat')})")
+            if kinds[-1] != "reward":
+                problems.append(f"{les['id']}: must end with the reward beat")
             beats = []
             for b in les["beats"]:
                 b = json.loads(json.dumps(b))
@@ -109,9 +189,11 @@ def main():
                 st = b.get("step") or {}
                 for w in st.get("words", []) + ([st["word"]] if st.get("word") else []):
                     if w not in data["read"]:
-                        data["read"][w] = [w[:1].upper() + w[1:], syllables(w)]
-                    if st["t"] in ("spell", "clap", "read"):
-                        for k, t in ((f"lrakd_{w}", f"Rakd ki: {w}!"), (f"lszo_{w}", f"{w[:1].upper() + w[1:]}!")):
+                        hu = label(w)
+                        data["read"][w] = [hu[:1].upper() + hu[1:], syllables(hu)]
+                    hu = data["read"][w][0]
+                    if st["t"] in ("spell", "clap", "read", "letter"):
+                        for k, t in ((f"lrakd_{w}", f"Rakd ki: {hu.lower()}!"), (f"lszo_{w}", f"{hu}!")):
                             if k not in known:
                                 new_text[k] = t
                                 keys.add(k)
@@ -127,15 +209,27 @@ def main():
                     new_text[pre + g] = ast.literal_eval(m.group(1))
 
     # every spelled word must have a letter the child already knows, or the game has nothing to tap
-    known_letters = set()
-    for les in data["lessons"]:
-        known_letters |= {st["l"] for st in les["steps"] if st["t"] == "letter"}
-        for b in les.get("beats", []):
-            st = b.get("step") or {}
-            if st.get("t") == "spell":
-                for w in st["words"]:
-                    if not set(graphemes(w)) & known_letters:
-                        raise SystemExit(f"{les['id']}: spell {w!r} has no known letter yet ({sorted(known_letters)})")
+    known_letters, done = set(), {c for c, _ in chapters}
+    for ch in data["chapters"]:
+        taught = []
+        for lid in ch["lessons"]:
+            les = by_id[lid]
+            taught += [st["l"] for st in les["steps"] if st["t"] == "letter"]
+            known_letters |= set(taught)
+            for b in les.get("beats", []):
+                st = b.get("step") or {}
+                if st.get("t") == "spell":
+                    for w in st["words"]:
+                        if not set(graphemes(data["read"][w][0])) & known_letters:
+                            problems.append(f"{lid}: spell {w!r} has no letter she knows yet ({sorted(known_letters)})")
+        if ch["id"] in done and sorted(set(taught)) != sorted(LETTER_PLAN[ch["id"]]):
+            problems.append(f"{ch['id']}: letter steps must teach exactly {LETTER_PLAN[ch['id']]}, found {sorted(set(taught))}")
+        known_letters |= set(LETTER_PLAN[ch["id"]])  # chapters not rewritten yet still count as taught
+    if problems:
+        raise SystemExit("\n".join(["PROBLEMS:"] + problems))
+    if check:
+        print(f"check ok: {len(new_text)} new lines")
+        return
 
     lines[di] = head + json.dumps(data, ensure_ascii=True, separators=(",", ":")) + tail
     add = ",".join(f"{json.dumps(k)}:{json.dumps(v, ensure_ascii=True)}" for k, v in sorted(new_text.items()))
