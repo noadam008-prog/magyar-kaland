@@ -154,7 +154,7 @@ LESSONS = [
     {"t": "drag", "props": [], "cast": [{"id": "cica", "x": 0.75}], "lines": ["lnsz_cica_alma"], "prompt": "st_mit_szeret_cica", "items": ["banan", "tej", "alma"], "answer": "tej", "to": "cica",
      "wrongSay": {"banan": "lnsz_cica_banan", "alma": "lnsz_cica_alma"}, "then": {"cast": {"cica": {"act": "drink"}}}, "reply": ["lsz_cica_tej"]},
     rep("lsz_cica_tej"),
-    {"t": "step", "lines": [E("Felírom a táblára, ki mit szeret!"), "A cica a tejet szereti. Írd fel: tej!"], "step": {"t": "trace", "word": "tej"}},
+    {"t": "step", "cast": [{"id": "emma", "x": 0.25}, {"id": "cica", "x": 0.75, "act": "drink"}], "lines": [E("Felírom a táblára, ki mit szeret!"), "A cica a tejet szereti. Írd fel: tej!"], "step": {"t": "trace", "word": "tej"}},
     {"t": "drag", "cast": [{"id": "papa", "x": 0.75}], "lines": [P("Én is éhes vagyok!"), "lnsz_papa_tej"], "prompt": "st_mit_szeret_papa", "items": ["tej", "sajt", "alma"], "answer": "sajt", "to": "papa",
      "wrongSay": {"tej": "lnsz_papa_tej", "alma": "lnsz_papa_alma"}, "then": {"cast": {"papa": {"act": "eat"}}}, "reply": ["lsz_papa_sajt"]},
     ask("st_mit_szeret_papa", "lsz_papa_sajt"),

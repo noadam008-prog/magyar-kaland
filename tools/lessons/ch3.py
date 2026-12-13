@@ -86,7 +86,7 @@ LESSONS = [
     {"t": "find", "cast": [{"id": "kutya", "x": 0.8}], "props": [{"id": "keksz", "n": 2, "x": 0.2, "y": 0.24, "s": 0.24}, {"id": "tojas", "n": 3, "x": 0.5, "y": 0.24, "s": 0.24}, {"id": "alma", "n": 1, "x": 0.3, "y": 0.52, "s": 0.24}],
      "lines": [K("Vau! És én mit kaptam?")], "prompt": "lmitad_kutya", "answer": "tojas", "then": {"props": [], "cast": {"kutya": {"act": "happy"}}}, "reply": ["lado_3_tojas_kutya"]},
     rep("Három tojást adott a kutyának."),
-    {"t": "find", "props": [], "cast": [{"id": "papa", "x": 0.2}, {"id": "mama", "x": 0.5}, {"id": "maci", "x": 0.8}], "lines": [C("És a körte? Azt én kaptam!"), "Nem, cica! Nem te kaptad."],
+    {"t": "find", "props": [], "cast": [{"id": "papa", "x": 0.2}, {"id": "mama", "x": 0.5}, {"id": "maci", "x": 0.8}], "lines": ["A cica azt mondja: a körtét én kaptam!", "Nem, cica! Nem te kaptad."],
      "prompt": "lkinek_korte", "answer": "maci", "among": ["papa", "mama"], "then": {"cast": {"maci": {"act": "dance"}}}, "reply": ["lado_1_korte_maci"]},
     ask("Mit adott Emma a macinak?", "Emma körtét adott."),
     {"t": "step", "cast": [{"id": "mama", "x": 0.3}, {"id": "cica", "x": 0.72}], "lines": [M("Ezt is beírom a naplóba.")], "step": {"t": "trace", "word": "maci"}},
