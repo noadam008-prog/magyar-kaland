@@ -155,33 +155,17 @@ def main():
                 problems.append(f"{les['id']}: needs 2-4 ask and 2-5 repeat (has {kinds.count('ask')} / {kinds.count('repeat')})")
             if kinds[-1] != "reward":
                 problems.append(f"{les['id']}: must end with the reward beat")
-            beats = []
-            for b in les["beats"]:
-                b = json.loads(json.dumps(b))
-                for f in CLIP_FIELDS:
-                    if f in b:
-                        b[f] = [conv(x) for x in b[f]]
-                for f in ONE_FIELDS:
-                    if f in b:
-                        b[f] = conv(b[f])
-                for f in MAP_FIELDS:
-                    if isinstance(b.get(f), dict):
-                        b[f] = {kk: conv(vv) for kk, vv in b[f].items()}
-                if b.get("t") == "cook":
-                    for st in b["steps"]:
-                        st["line"] = conv(st["line"])
-                beats.append(b)
-                for f in CLIP_FIELDS + ONE_FIELDS:
-                    vals = b.get(f) if isinstance(b.get(f), list) else [b.get(f)]
-                    for v in vals:
-                        k = v["k"] if isinstance(v, dict) else v
-                        if isinstance(k, str) and k.startswith("lf_"):
-                            keys.add(k)
-                for f in MAP_FIELDS:
-                    for v in (b.get(f) or {}).values():
-                        k = v["k"] if isinstance(v, dict) else v
-                        if isinstance(k, str) and k.startswith("lf_"):
-                            keys.add(k)
+            def deep(v, text=False):  # convert every line, at any depth (seek spots, cook steps, doors...)
+                if isinstance(v, dict):
+                    if "k" in v and text:
+                        return conv(v)
+                    return {k: deep(x, text or k in TEXT_KEYS) for k, x in v.items()}
+                if isinstance(v, list):
+                    return [deep(x, text) for x in v]
+                return key_of(v) if text and isinstance(v, str) else v
+
+            beats = [deep(json.loads(json.dumps(b))) for b in les["beats"]]
+            keys |= set(re.findall(r'"(lf_[0-9a-f]{10})"', json.dumps(beats)))
             by_id[les["id"]]["beats"] = beats
             # lettersUpTo() reads the letters a child knows from lesson.steps, so list the letters taught here
             by_id[les["id"]]["steps"] = [{"t": "letter", "l": b["step"]["l"]} for b in beats if b.get("t") == "step" and b["step"]["t"] == "letter"]
