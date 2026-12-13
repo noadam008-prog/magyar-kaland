@@ -232,7 +232,14 @@ def main():
     os.makedirs(CACHE, exist_ok=True)
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(3) as pool:  # voice the missing clips side by side
-        list(pool.map(lambda k: clip_for(k, new_text[k], cur_index), sorted({k for ks in chapter_keys.values() for k in ks})))
+        def one(k):
+            try:
+                clip_for(k, new_text[k], cur_index)
+            except Exception as e:
+                return f"{k}: {new_text[k]!r}: {e}"
+        failed = [f for f in pool.map(one, sorted({k for ks in chapter_keys.values() for k in ks})) if f]
+    if failed:
+        raise SystemExit("\n".join(["NOT VOICED (run again):"] + failed))
     for chname, keys in chapter_keys.items():
         blob = b""
         for k in keys:
