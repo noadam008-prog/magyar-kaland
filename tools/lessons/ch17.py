@@ -103,7 +103,7 @@ LESSONS = [
 {"id": "ch17_tehenek", "beats": [
     {"t": "say", "place": "farm", "props": [], "cast": [{"id": "emma", "x": 0.3}, NP], "lines": [N("st17_fejes")]},
     {"t": "say", "props": [{"id": "tehenistallo", "x": 0.6, "y": 0.4, "s": 0.42}],
-     "cast": [{"id": "emma", "x": 0.18, "sz": 0.62, "act": "sad"}],
+     "cast": [{"id": "emma", "x": 0.18, "sz": 0.62, "act": "sad"}, {"id": "nagypapa", "x": 0.9, "sz": 0.62}],
      "lines": ["Ez a tehénistálló.", N("Jaj, üres az istálló! Hol vannak az állatok?")]},
     {"t": "seek", "place": "farm", "cast": [], "props": [], "lines": ["Elbújtak az állatok. Keresd meg őket!"],
      "spots": [{"e": "🌳", "x": 0.15, "y": 0.62, "s": 0.28}, {"e": "🌾", "x": 0.85, "y": 0.64, "s": 0.24, "hide": "malac"},
