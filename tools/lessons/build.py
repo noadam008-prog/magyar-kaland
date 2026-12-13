@@ -7,7 +7,7 @@ beats of every lesson defined in tools/lessons/ch*.py, voices new lines with Ele
 needs ELEVENLABS_API_KEY; clips are cached in LF_CACHE and reused from packs/lf-*.mp3), packs them
 into packs/lf-<chapter>.mp3, and updates packs/index.json, index.html and sw.js.
 """
-import ast, glob, hashlib, importlib.util, json, os, re, subprocess, sys, urllib.request
+import ast, glob, hashlib, time, importlib.util, json, os, re, subprocess, sys, urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -231,7 +231,7 @@ def main():
     # ---- audio ----
     os.makedirs(CACHE, exist_ok=True)
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(6) as pool:  # voice the missing clips side by side
+    with ThreadPoolExecutor(3) as pool:  # voice the missing clips side by side
         list(pool.map(lambda k: clip_for(k, new_text[k], cur_index), sorted({k for ks in chapter_keys.values() for k in ks})))
     for chname, keys in chapter_keys.items():
         blob = b""
@@ -333,12 +333,21 @@ def similar(a, b):
 
 
 def stt(path):
+    for attempt in range(6):
+        t = stt_once(path)
+        if t is not None:
+            return t
+        time.sleep(4 * (attempt + 1))
+    return ""
+
+
+def stt_once(path):
     r = subprocess.run(["curl", "-s", "https://api.elevenlabs.io/v1/speech-to-text", "-H", "xi-api-key: " + os.environ["ELEVENLABS_API_KEY"],
                         "-F", "model_id=scribe_v1", "-F", "language_code=hun", "-F", "file=@" + path], capture_output=True, text=True)
     try:
-        return json.loads(r.stdout).get("text", "")
+        return json.loads(r.stdout).get("text")
     except ValueError:
-        return ""
+        return None
 
 
 def tts(text):
@@ -346,13 +355,13 @@ def tts(text):
             "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "style": 0.0, "use_speaker_boost": True}}
     req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE}?output_format=mp3_44100_128",
                                  json.dumps(body).encode(), {"xi-api-key": os.environ["ELEVENLABS_API_KEY"], "Content-Type": "application/json"})
-    for attempt in range(4):
+    for attempt in range(8):
         try:
             return urllib.request.urlopen(req, timeout=120).read()
-        except Exception as e:  # network hiccup: retry
-            if attempt == 3:
+        except Exception as e:  # busy or a network hiccup: wait and retry
+            if attempt == 7:
                 raise
-            print("  retry", text, e, flush=True)
+            time.sleep(4 * (attempt + 1))
 
 
 if __name__ == "__main__":
