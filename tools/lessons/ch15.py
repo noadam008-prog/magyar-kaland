@@ -209,7 +209,7 @@ LESSONS = [
     {"t": "say", "place": "classroom", "props": [{"id": "szek", "x": 0.6, "y": 0.6, "s": 0.3}], "cast": [{"id": "emma", "x": 0.22, "act": "happy"}],
      "lines": ["Emma inkább kipróbálja a széket.", "st15_szek_jo"]},
     ask("Lötyög még a szék?", "Már nem lötyög."),
-    {"t": "step", "lines": ["Ez most a legjobb szék. Írd rá: szék!"], "step": {"t": "trace", "word": "szek"}},
+    {"t": "step", "lines": ["Ez most a legjobb szék. Most írd le: szék!"], "step": {"t": "trace", "word": "szek"}},
     rep("Köszönöm, bácsi!"),
     {"t": "reward", "lines": ["st15_kaptal_sisak"]},
 ]},

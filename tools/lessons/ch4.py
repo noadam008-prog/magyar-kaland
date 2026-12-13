@@ -41,7 +41,7 @@ LESSONS = [
     {"t": "find", "place": "farm", "props": [], "cast": ANIMALS, "lines": ["st_ki_van_istalloban"], "prompt": "lhol_tehen", "answer": "tehen", "among": ["lo", "malac", "kacsa"], "reply": ["ltop_tehen"]},
     {"t": "find", "prompt": "lhol_lo", "answer": "lo", "among": ["tehen", "malac", "kacsa"], "reply": ["ltop_lo"]},
     ask("Mit lát Emma?", "ltop_lo"),
-    {"t": "step", "lines": ["A ló táblája még üres. Írd rá: ló!"], "step": {"t": "trace", "word": "lo"}},
+    {"t": "step", "lines": ["A ló táblája még üres. Most írd le: ló!"], "step": {"t": "trace", "word": "lo"}},
     {"t": "tap", "place": "gate", "cast": [{"id": "emma", "x": 0.22}, {"id": "cica", "x": 0.8}], "props": [GATE],
      "lines": ["Mindenki otthon van. Most ne felejtsük el a kaput!"], "prompt": "Csukd be a kaput!", "target": "gate",
      "then": {"cast": {"emma": {"act": "happy"}, "cica": {"act": "happy"}}}},

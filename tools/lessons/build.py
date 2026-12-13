@@ -184,8 +184,11 @@ def main():
                         data["read"][w] = [hu[:1].upper() + hu[1:], syllables(hu)]
                     hu = data["read"][w][0]
                     if st["t"] in ("spell", "clap", "read", "letter"):
+                        if f"lszo_{w}" not in index["audio"] and f"w_{w}" in index["audio"]:
+                            index["audio"][f"lszo_{w}"] = index["audio"][f"w_{w}"]  # the app's own recording of the word
+                            new_text.setdefault(f"lszo_{w}", f"{hu}!")
                         for k, t in ((f"lrakd_{w}", f"Rakd ki: {hu.lower()}!"), (f"lszo_{w}", f"{hu}!")):
-                            if k not in known:
+                            if k not in known and k not in index["audio"]:
                                 new_text[k] = t
                                 keys.add(k)
         chapter_keys[chname] = sorted(keys)
@@ -305,6 +308,8 @@ def clip_for(key, text, cur_index):
     if os.path.exists(path):
         return open(path, "rb").read()
     ent = cur_index["audio"].get(key)
+    if key in os.environ.get("LF_REDO", "").split(","):
+        ent = None  # record this one again
     if ent and ent[0] in cur_index["files"] and os.path.exists(os.path.join(ROOT, "packs", cur_index["files"][ent[0]])):
         b = open(os.path.join(ROOT, "packs", cur_index["files"][ent[0]]), "rb").read()[ent[1]:ent[1] + ent[2]]
         if b:
@@ -312,7 +317,7 @@ def clip_for(key, text, cur_index):
             return b
     tmp = path + ".raw.mp3"
     best = None
-    for take in range(3):  # keep the take that speech recognition hears as the text
+    for take in range(int(os.environ.get("LF_TAKES", 3))):  # keep the take that speech recognition hears as the text
         open(tmp, "wb").write(tts(text))
         heard = stt(tmp)
         score = similar(heard, text)

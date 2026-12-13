@@ -165,7 +165,7 @@ LESSONS = [
 {"id": "ch11_sok2", "beats": [
     {"t": "say", "place": "zoo", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}],
      "lines": ["st11_allatkertben_sok", E("Meghívok egy zebrát uzsonnára!")]},
-    {"t": "step", "lines": ["Írjunk neki meghívót! Írd rá: zebra!"], "step": {"t": "trace", "word": "zebra"}},
+    {"t": "step", "lines": ["Írjunk neki meghívót! Most írd le: zebra!"], "step": {"t": "trace", "word": "zebra"}},
     sok("zoo", "zebra", "zebrak", ["Egy zebrát hívtunk. De nézd, mennyien jönnek!"]),
     ask("Mik ezek?", "Ezek zebrák."),
     sok("zoo", "elefant", "elefantok", ["A zebrák szóltak a barátaiknak is."], left=False),
