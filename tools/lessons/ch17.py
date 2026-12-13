@@ -76,7 +76,7 @@ LESSONS = [
     rep("st17_lovagolni"),
     {"t": "meet", "place": "farm", "props": [], "cast": pics("loistallo", "lo", "csiko", "paci"),
      "lines": ["st17_istalloban", "Kik laknak itt? Nézzük meg!"], "prompt": "st_erintsd_meg", "who": ["loistallo", "lo", "csiko", "paci"]},
-    find("farm", ["szamar", "lo", "tehen"], "Ki a csikó mamája?", "lo", ["A ló a csikó mamája."], lines=["A kis csikó a mamáját keresi."]),
+    find("farm", ["malac", "lo", "tehen"], "Ki a csikó mamája?", "lo", ["A ló a csikó mamája."], lines=["A kis csikó a mamáját keresi."]),
     ask("Ki a csikó mamája?", "A ló."),
     {"t": "say", "place": "farm", "props": [], "cast": pics("csur", "szenakazal"), "lines": ["A ló éhes. Hozzunk neki enni!", "st17_szena_csurben"]},
     {"t": "drag", "place": "farm", "props": [], "cast": [{"id": "lo", "x": 0.75, "sz": 0.55}], "lines": [],

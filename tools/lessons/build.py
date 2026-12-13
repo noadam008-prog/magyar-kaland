@@ -91,6 +91,11 @@ def main():
     txt_line = lines[ti]
     known_txt = set(re.findall(r'[{,]([a-z][a-z0-9_]*):"', txt_line[:len(txt_line)]))
     known = set(index["audio"]) | known_txt
+    # a new line whose text is already recorded under some key reuses that recording
+    by_text = {}
+    for k, v in re.findall(r'[{,]([a-z][a-z0-9_]*):("(?:[^"\\]|\\.)*")', txt_line):
+        if k in index["audio"]:
+            by_text.setdefault(ast.literal_eval(v), k)
 
     new_text = {}  # key -> text
 
@@ -99,6 +104,8 @@ def main():
             return x
         if x in known:
             return x
+        if x in by_text:
+            return by_text[x]
         k = "lf_" + hashlib.sha1(x.encode("utf8")).hexdigest()[:10]
         new_text[k] = x
         return k
