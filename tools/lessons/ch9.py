@@ -71,7 +71,7 @@ LESSONS = [
     rep("Boldog születésnapot, mama!"),
     ask("st9_mit_kapott_mama", "Egy szép virágcsokrot."),
     {"t": "pet", "cast": [{"id": "emma", "x": 0.25}, {"id": "mama", "x": 0.7, "act": "happy"}], "props": [],
-     "lines": [M("Gyere, hadd öleljelek meg!")], "prompt": "st_olelj", "who": "mama", "times": 1, "then": {"cast": {"mama": {"act": "happy"}}}},
+     "lines": [M("Gyere ide, megölellek!")], "prompt": "st_olelj", "who": "mama", "times": 1, "then": {"cast": {"mama": {"act": "happy"}}}},
     rep("Szeretlek, mama!"),
     {"t": "reward", "lines": ["st9_kaptal_koszoru"]},
 ]},
