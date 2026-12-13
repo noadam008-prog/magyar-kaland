@@ -239,6 +239,9 @@ def main():
 
     # ---- audio ----
     os.makedirs(CACHE, exist_ok=True)
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(6) as pool:  # voice the missing clips side by side
+        list(pool.map(lambda k: clip_for(k, new_text[k], cur_index), sorted({k for ks in chapter_keys.values() for k in ks})))
     for chname, keys in chapter_keys.items():
         blob = b""
         for k in keys:
