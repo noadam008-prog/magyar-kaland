@@ -30,9 +30,8 @@ LESSONS = [
 {"id": "csalad", "beats": [
     {"t": "tap", "place": "gate", "cast": [], "props": [{"id": "gate", "x": 0.5, "y": 0.4, "s": 0.6}],
      "lines": ["st_kastely"], "prompt": "st_nyisd_kaput", "target": "gate"},
-    {"t": "meet", "place": "hall", "props": [], "cast": [{"id": "papa", "x": 0.2}, {"id": "emma", "x": 0.5}, {"id": "mama", "x": 0.8}],
-     "lines": ["A nagyteremben a család várja Emmát. Ki kicsoda?"], "prompt": "st_erintsd_meg", "who": ["papa", "emma", "mama"],
-     "say": {"papa": "st_papa_kiraly", "mama": "st_mama_kiralyno", "emma": "lnev_emma"}, "act": "wave"},
+    {"t": "say", "place": "hall", "props": [], "cast": [{"id": "papa", "x": 0.2, "act": "wave"}, {"id": "emma", "x": 0.5}, {"id": "mama", "x": 0.8, "act": "wave"}],
+     "lines": ["A nagyteremben a család várja Emmát.", "st_papa_kiraly", "st_mama_kiralyno"]},
     ask("Ki a király?", "Papa a király."),
     rep("Papa a király."),
     {"t": "say", "cast": [{"id": "papa", "x": 0.2}, {"id": "emma", "x": 0.5, "act": "sad"}, {"id": "mama", "x": 0.8}],

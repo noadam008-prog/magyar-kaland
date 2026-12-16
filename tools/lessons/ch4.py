@@ -139,10 +139,8 @@ LESSONS = [
 {"id": "nagy_kaland", "beats": [
     {"t": "say", "place": "ballroom_c", "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.7, "act": "happy"}], "props": [], "lines": ["st_nagy_bal", E("Ha mindenki itt lesz, kezdődik a tánc!")]},
     rep("st_nagy_bal"),
-    {"t": "meet", "lines": ["st_vendegek", "Köszönj nekik! Mit felelnek?"], "prompt": "st_erintsd_meg",
-     "cast": [{"id": "kutya", "x": 0.2, "sz": 0.7}, {"id": "lo", "x": 0.5, "sz": 0.7}, {"id": "kacsa", "x": 0.8, "sz": 0.7}],
-     "who": ["kutya", "lo", "kacsa"],
-     "say": {"kutya": "Vau! Vau! Vau!", "lo": "st_hang_lo", "kacsa": "st_hang_kacsa"}, "act": "wave"},
+    {"t": "say", "lines": ["st_vendegek", K("Vau! Vau! Vau!"), {"k": "st_hang_lo", "who": "lo"}, {"k": "st_hang_kacsa", "who": "kacsa"}],
+     "cast": [{"id": "kutya", "x": 0.2, "sz": 0.7, "act": "wave"}, {"id": "lo", "x": 0.5, "sz": 0.7}, {"id": "kacsa", "x": 0.8, "sz": 0.7}]},
     ask("Ki mondja: háp, háp?", "A kacsa mondja."),
     {"t": "step", "lines": ["Ki hova ül? Írjunk névkártyát az asztalra!", "Rakd ki: ló!"], "step": {"t": "spell", "words": ["lo"], "n": 1}},
     {"t": "step", "lines": ["A kacsa is kap kártyát. Írd le: kacsa!"], "step": {"t": "trace", "word": "kacsa"}},
