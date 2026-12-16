@@ -41,6 +41,7 @@ def spell(words, *lines):
 LESSONS = [
 # 1 ------------------------------------------------------------------ Tavaszi eső
 {"id": "ch18_tavasz", "beats": [
+    # Goal: Emma's seed will not grow – it needs rain, then sun; then the whole garden wakes up.
     {"t": "say", "place": "bedroom", "props": [{"id": "naptar", "x": 0.6, "y": 0.5, "s": 0.3}], "cast": [{"id": "emma", "x": 0.22, "act": "happy"}],
      "lines": ["st18_naptar", "st18_tavasz_jon"]},
     ask("Milyen évszak van?", "Tavasz van."),
@@ -72,6 +73,7 @@ LESSONS = [
 
 # 2 ------------------------------------------------------------------ Vihar van
 {"id": "ch18_vihar", "beats": [
+    # Goal: a storm comes – get inside, find the frightened cat, light a candle and wait until the storm is over.
     {"t": "say", "place": "garden", "night": False, "props": [{"id": "fuj_a_szel", "x": 0.5, "y": 0.48, "s": 0.5}], "cast": [],
      "lines": ["w_fuj_a_szel", "st18_szel_fuj"]},
     rep("st18_szel_fuj"),
@@ -107,6 +109,7 @@ LESSONS = [
 
 # 3 ------------------------------------------------------------------ Nyár
 {"id": "ch18_nyar", "beats": [
+    # Goal: Emma wants to swim at the beach – pack the bag, call papa and mama, cool off on the way, swim until sunset.
     {"t": "say", "place": "mountain", "props": [{"id": "napkelte", "x": 0.5, "y": 0.4, "s": 0.5}], "cast": [], "lines": ["st18_koran_reggel"]},
     {"t": "say", "place": "bedroom", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.72}],
      "lines": ["st18_nyar_van", "w_szep_ido_van", E("st18_strandra")]},
@@ -117,14 +120,14 @@ LESSONS = [
     {"t": "say", "place": "park", "props": [], "cast": [{"id": "papa", "x": 0.3}, {"id": "mama", "x": 0.72}],
      "lines": ["Szólunk papának és mamának. Ők a parkban vannak.", "st18_teniszeznek", "st18_kocog"]},
     ask("Mit csinál papa és mama?", "Teniszeznek."),
+    rep("Gyertek a strandra!", lines=["Hívjuk őket, hogy jöjjenek velünk!", "mondd", "Gyertek a strandra!"]),
     {"t": "say", "place": "garden", "props": [{"id": "viragzik_a_tok", "x": 0.5, "y": 0.48, "s": 0.5}], "cast": [],
-     "lines": ["Együtt indulunk a strandra. A kertek mellett megyünk.", "w_viragzik_a_tok", "st18_tok_osszel"]},
-    rep("w_viragzik_a_tok"),
+     "lines": [P("Megyünk már!"), "Együtt indulunk a strandra. A kertek mellett megyünk.", "w_viragzik_a_tok", "st18_tok_osszel"]},
     {"t": "say", "place": "forest", "props": [{"id": "folyik_a_patak_vize", "x": 0.5, "y": 0.48, "s": 0.5}], "cast": [],
      "lines": ["Nagyon meleg van! Megállunk az erdőben.", "w_folyik_a_patak_vize", "st18_patakban"]},
     rep("st18_patakban"),
     {"t": "say", "place": "beach", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.72}],
-     "lines": ["Megérkeztünk a strandra! Egész nap fürdünk."]},
+     "lines": ["Megérkeztünk a strandra! Kinyitjuk a táskát.", "Emma felveszi a fürdőruhát. Egész nap fürdünk!"]},
     find("beach", ["napkelte", "naplemente", "ejjel"], "st18_mikor_megy_le", "naplemente", ["st18_jo_ejt_nap"],
          lines=["Sokat játszottunk. Már késő van.", "st18_napszakok"]),
     rep("Jó éjt, nap!"),
@@ -135,6 +138,7 @@ LESSONS = [
 
 # 4 ------------------------------------------------------------------ Ősz
 {"id": "ch18_osz", "beats": [
+    # Goal: an autumn walk turns cold – find the cat in the fog, dress warmly, get home and warm up by the fire with tea.
     {"t": "say", "place": "forest", "props": [{"id": "kod_van", "x": 0.5, "y": 0.48, "s": 0.5}], "cast": [],
      "lines": ["st18_osz_van", "w_leszall_a_kod"]},
     ask("Milyen az idő reggel?", "w_kod_van"),
@@ -169,6 +173,7 @@ LESSONS = [
 
 # 5 ------------------------------------------------------------------ Boldog születésnapot!
 {"id": "ch18_szulinap", "beats": [
+    # Goal: Emma's birthday party – lay the table, bring the cake, blow out the candles, open the present, say thanks.
     {"t": "say", "place": "dining", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "mama", "x": 0.72}],
      "lines": [M("st18_ma_szulinap")]},
     ask(M("Mit kérsz a születésnapodra?"), "Tortát kérek."),
@@ -199,6 +204,7 @@ LESSONS = [
 
 # 6 ------------------------------------------------------------------ Tél és Mikulás
 {"id": "ch18_tel", "beats": [
+    # Goal: winter joys – build a snowman, then write to Mikulás for a teddy and find it in the boot next morning.
     {"t": "say", "place": "winter", "night": False, "props": [{"id": "hideg_van", "x": 0.5, "y": 0.48, "s": 0.5}], "cast": [],
      "lines": ["st18_tel_van", "w_hideg_van"]},
     ask("Milyen évszak van?", "st18_tel_van"),
@@ -228,29 +234,34 @@ LESSONS = [
 
 # 7 ------------------------------------------------------------------ Boldog karácsonyt!
 {"id": "ch18_karacsony", "beats": [
+    # Goal: everyone gets a present under the tree – decorate it, Emma opens hers, then makes a calendar as her gift.
     {"t": "say", "place": "ballroom_c", "night": False, "props": [{"id": "karacsonyfa", "x": 0.5, "y": 0.45, "s": 0.6}],
      "cast": [{"id": "emma", "x": 0.12, "act": "happy"}, {"id": "mama", "x": 0.9, "sz": 0.8}],
-     "lines": ["st18_karacsony_este", M("st18_diszitsuk")]},
+     "lines": ["st18_karacsony_este", M("st18_diszitsuk"), M("Ha kész a fa, jöhetnek az ajándékok!")]},
     rep("st18_diszitsuk"),
-    {"t": "meet", "place": "ballroom_c", "props": [], "cast": pics("disz", "szaloncukor", "gyertya"),
-     "lines": ["Mama hoz egy dobozt. Mi van benne?"], "prompt": "st_erintsd_meg", "who": ["disz", "szaloncukor", "gyertya"]},
+    {"t": "say", "place": "ballroom_c", "props": [], "cast": pics("disz", "szaloncukor", "gyertya"),
+     "lines": ["Mama hoz egy dobozt. Mi van benne?", M("Dísz, szaloncukor és gyertya.")]},
     {"t": "drag", "place": "ballroom_c", "props": [], "cast": [{"id": "karacsonyfa", "x": 0.72, "sz": 0.65}], "lines": [],
      "prompt": "st18_mi_kerul_a_fara", "items": ["disz", "kalapacs", "pocsolya"], "answer": "disz", "to": "karacsonyfa", "reply": ["st18_szep_a_fa"]},
     ask("Milyen a fa?", "Nagyon szép."),
     trace("cica", "A fa alá tesszük az ajándékokat. Ez a cicáé.", "Írd rá a kártyára: cica!"),
     {"t": "say", "place": "ballroom_c", "props": [],
      "cast": [{"id": "mama", "x": 0.2, "sz": 0.8}, {"id": "papa", "x": 0.45, "sz": 0.8}, {"id": "emma", "x": 0.7, "act": "happy"}, {"id": "cica", "x": 0.9, "sz": 0.6}],
-     "lines": ["w_boldog_karacsonyt", "st18_egesz_ev"]},
-    rep("w_boldog_karacsonyt"),
-    {"t": "say", "lines": [P("Ez a tiéd, Emma! Egy kirakó."), P("Rakd ki! Mi van a képen?")]},
+     "lines": ["Kész a fa, jöhetnek az ajándékok!", P("Ez a tiéd, Emma! Egy kirakó."), P("Rakd ki! Mi van a képen?")]},
     {"t": "puzzle", "pic": "pz_ch18_karacsony", "name": "karacsonyfa"},
     ask("Mit kapott Emma?", "Egy kirakót."),
+    {"t": "say", "place": "ballroom_c", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.75, "sz": 0.6}],
+     "lines": [E("Én is adok ajándékot! Naptárt rajzolok az egész évről.")]},
     find("winter", ["sut_a_nap", "esik_a_ho", "esik_az_eso"], "st18_milyen_ido_karacsony", "esik_a_ho", ["w_esik_a_ho"],
-         lines=["Emma kinéz az ablakon."]),
+         lines=["Mit rajzoljon a télhez? Emma kinéz az ablakon."]),
     find("garden", ["szivarvany", "hoember", "naplemente"], "st18_mi_volt_eso_utan", "szivarvany", ["st18_szivarvany"],
-         lines=["Emma visszagondol az egész évre."]),
+         lines=["És a tavaszhoz? Emma visszagondol."]),
     ask("Mi volt az égen eső után?", "Szivárvány."),
-    spell(["tel", "nyar", "osz"], "Emma naptárt rajzol a jövő évre.", "Rakd ki az évszakokat!"),
+    spell(["tel", "nyar", "osz"], "Kész a rajz. Már csak az évszakok neve hiányzik.", "Rakd ki az évszakokat!"),
+    {"t": "say", "place": "ballroom_c", "props": [],
+     "cast": [{"id": "mama", "x": 0.2, "sz": 0.8}, {"id": "papa", "x": 0.45, "sz": 0.8}, {"id": "emma", "x": 0.7, "act": "happy"}, {"id": "cica", "x": 0.9, "sz": 0.6}],
+     "lines": [E("Tessék! Ezt nektek rajzoltam."), M("Köszönjük, Emma! Nagyon szép."), "w_boldog_karacsonyt", "st18_egesz_ev"]},
+    rep("w_boldog_karacsonyt"),
     {"t": "say", "place": "bedroom", "night": True, "props": [], "cast": [{"id": "emma", "x": 0.35, "act": "sleep"}, {"id": "cica", "x": 0.7, "act": "sleep"}],
      "lines": ["st18_vege_kaland", "st18_jo_ejt"]},
     rep("st18_jo_ejt"),

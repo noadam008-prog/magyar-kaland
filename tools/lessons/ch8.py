@@ -26,6 +26,7 @@ def cards(*ids):
 
 LESSONS = [
 # 1 ------------------------------------------------------------------ Emma varázspálcája
+# Goal: the dwarf has lost his tiny hat – Emma (with her big/small magic wand) finds it, and then they can play ball together.
 {"id": "ch8_palca", "beats": [
     {"t": "say", "place": "throne", "props": [], "cast": [{"id": "emma", "x": 0.35, "act": "happy"}, {"id": "cica", "x": 0.72}], "lines": ["st8_varazspalca"]},
     {"t": "tap", "cast": [{"id": "emma", "x": 0.25}], "props": [{"id": "al1", "pic": "alma", "x": 0.65, "y": 0.6, "s": 0.16}],
@@ -40,11 +41,8 @@ LESSONS = [
      "lines": ["Emma két kalapot talál a fűben."], "prompt": "st8_melyik_a_torpe_kalapja", "answer": "small", "reply": ["st8_pici_kalap"]},
     rep("st8_pici_kalap", props=[], cast=EMMA_TORPE_HAPPY),
     {"t": "step", "lines": [T("Köszönöm, Emma!"), "Hogy el ne vesszen, beleírjuk a kalapba: pici. Írd le!"], "step": {"t": "trace", "word": "pici"}},
-    {"t": "find", "cast": [], "props": [{"id": "small", "pic": "cipo", "x": 0.3, "y": 0.62, "s": 0.14}, {"id": "big", "pic": "cipo", "x": 0.7, "y": 0.55, "s": 0.4}],
-     "lines": ["Emma is keres valamit: a cipőjét. Az ő cipője nagy."], "prompt": "st8_add_a_nagy_cipot", "answer": "big", "reply": ["st8_a_cipo_nagy"]},
-    ask("Milyen a cipő?", "A cipő nagy.", props=[], cast=EMMA_TORPE),
     {"t": "find", "cast": [], "props": [{"id": "big", "pic": "labda", "x": 0.68, "y": 0.55, "s": 0.4}, {"id": "small", "pic": "labda", "x": 0.28, "y": 0.62, "s": 0.16}],
-     "lines": ["Emma két labdát varázsol. A törpe a kicsit kéri."], "prompt": "op_kicsi_q", "answer": "small", "reply": ["op_kicsi"]},
+     "lines": ["A törpe most labdázni szeretne.", "Emma két labdát varázsol. A törpe a kicsit kéri."], "prompt": "op_kicsi_q", "answer": "small", "reply": ["op_kicsi"]},
     {"t": "step", "props": [], "cast": EMMA_TORPE_HAPPY, "lines": ["A nagy labda Emmáé. Ráírjuk: nagy. Rakd ki!"], "step": {"t": "spell", "words": ["nagy"], "n": 1}},
     {"t": "say", "lines": [T("Játsszunk együtt!"), "st8_nagy_es_pici"]},
     rep("st8_nagy_es_pici"),
@@ -53,6 +51,7 @@ LESSONS = [
 ]},
 
 # 2 ------------------------------------------------------------------ Hosszú és rövid
+# Goal: take the train with the dwarf to the playroom and build towers there – and make peace with the cat who knocks them over.
 {"id": "ch8_hosszu", "beats": [
     {"t": "say", "place": "station", "props": [], "cast": EMMA_TORPE, "lines": ["st8_vonatozunk", T("A játszószobába megyünk!")]},
     rep("st8_vonatozunk"),
@@ -60,15 +59,15 @@ LESSONS = [
     {"t": "find", "cast": [], "props": [{"id": "hosszu", "pic": "vonat", "x": 0.5, "y": 0.36, "s": 0.5, "n": 3}, {"id": "rovid", "pic": "vonat", "x": 0.5, "y": 0.62, "s": 0.22}],
      "lines": ["Két vonat áll itt. Emma és a törpe a hosszú vonatra száll."], "prompt": "op_hosszu_q", "answer": "hosszu", "reply": ["op_hosszu"]},
     ask("Milyen Emma vonata?", "A vonat hosszú.", props=[], cast=EMMA_TORPE),
-    {"t": "find", "cast": [], "props": [{"id": "hosszu", "pic": "vonat", "x": 0.5, "y": 0.62, "s": 0.5, "n": 3}, {"id": "rovid", "pic": "vonat", "x": 0.5, "y": 0.36, "s": 0.22}],
-     "lines": ["A cica lekéste a vonatot. Ő a rövid vonattal jön."], "prompt": "op_rovid_q", "answer": "rovid", "reply": ["op_rovid"]},
-    rep("op_rovid", props=[], cast=[{"id": "cica", "x": 0.5, "act": "run"}]),
+    {"t": "say", "cast": [{"id": "cica", "x": 0.25, "act": "run"}], "props": [{"id": "rovid", "pic": "vonat", "x": 0.6, "y": 0.62, "s": 0.22}],
+     "lines": ["A cica lekéste a vonatot. Ő a rövid vonattal jön.", "op_rovid"]},
+    rep("op_rovid"),
     {"t": "say", "place": "playroom", "props": [], "cast": [{"id": "emma", "x": 0.2, "act": "happy"}, {"id": "torpe", "x": 0.5, "sz": 0.5}, {"id": "cica", "x": 0.8}],
      "lines": ["Megérkeztek a játszószobába.", "st8_epitsunk_tornyot"]},
+    {"t": "count", "cast": [{"id": "emma", "x": 0.2}, {"id": "torpe", "x": 0.75, "sz": 0.5}], "props": [], "lines": [T("Én pici vagyok. Két kockát kérek!")], "prompt": "Adj a törpének két kockát!",
+     "item": "kocka", "to": "torpe", "n": 2, "then": {"cast": {"torpe": {"act": "happy"}}}, "reply": ["A törpe tornya alacsony."]},
     {"t": "find", "cast": [], "props": [{"id": "magas", "pic": "kocka", "x": 0.3, "y": 0.45, "s": 0.4, "n": 4, "vert": True}, {"id": "alacsony", "pic": "kocka", "x": 0.72, "y": 0.62, "s": 0.3, "n": 2, "vert": True}],
      "lines": ["Emma magas tornyot épít."], "prompt": "op_magas_q", "answer": "magas", "reply": ["op_magas"]},
-    {"t": "find", "cast": [], "props": [{"id": "magas", "pic": "kocka", "x": 0.7, "y": 0.45, "s": 0.4, "n": 4, "vert": True}, {"id": "alacsony", "pic": "kocka", "x": 0.28, "y": 0.62, "s": 0.3, "n": 2, "vert": True}],
-     "lines": ["A törpe tornya alacsony."], "prompt": "op_alacsony_q", "answer": "alacsony", "reply": ["op_alacsony"]},
     ask("Milyen Emma tornya?", "Emma tornya magas.", props=[], cast=EMMA_TORPE),
     {"t": "say", "cast": [{"id": "cica", "x": 0.5, "act": "run"}], "lines": ["st8_cica_ledonti", "A cica megijedt, és elbújt."]},
     {"t": "seek", "place": "playroom", "cast": [], "props": [], "lines": ["Hol van a cica?"],
@@ -82,6 +81,7 @@ LESSONS = [
 ]},
 
 # 3 ------------------------------------------------------------------ Tele és üres
+# Goal: go shopping for fruit with mama – fill the empty basket and get the heavy, full basket home.
 {"id": "ch8_tele", "beats": [
     {"t": "say", "place": "market", "props": [], "cast": [{"id": "emma", "x": 0.3}, {"id": "mama", "x": 0.72}],
      "lines": [M("st8_piacon_vagyunk"), M("Gyümölcsöt veszünk. Írjuk fel a listára!")]},
@@ -92,12 +92,12 @@ LESSONS = [
      "lines": [M("Tegyük tele a kosarat!"), "st_tedd_kosarba"], "items": ["alma", "banan", "korte", "eper"], "ask": True, "target": "basket"},
     ask("Milyen most a kosár?", "A kosár tele van.", props=[], cast=[{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "mama", "x": 0.72}]),
     {"t": "step", "lines": ["Emma kipipálja a listán, mit vettek. Rakd ki: alma!"], "step": {"t": "spell", "words": ["alma"], "n": 1}},
-    {"t": "say", "place": "garden", "cast": [{"id": "emma", "x": 0.15}, {"id": "mama", "x": 0.4, "act": "sad"}, {"id": "elefant", "x": 0.78, "sz": 0.9}],
-     "lines": [M("Jaj, de nehéz a tele kosár!"), "Jön az elefánt. Ő segít vinni.", "Az elefánt hátára egy madártoll száll."]},
+    {"t": "say", "place": "garden", "cast": [{"id": "emma", "x": 0.3}, {"id": "mama", "x": 0.7, "act": "sad"}],
+     "lines": [M("Jaj, de nehéz a tele kosár!"), "Ki segít vinni? Aki nagy és nehéz!"]},
     {"t": "find", "cast": [{"id": "elefant", "x": 0.3, "sz": 0.9}, {"id": "madartoll", "x": 0.75, "sz": 0.4}],
-     "prompt": "op_nehez_q", "answer": "elefant", "among": ["madartoll"], "reply": ["op_nehez"]},
-    {"t": "find", "prompt": "op_konnyu_q", "answer": "madartoll", "among": ["elefant"], "reply": ["op_konnyu"]},
+     "prompt": "op_nehez_q", "answer": "elefant", "among": ["madartoll"], "reply": ["op_nehez", "Jön az elefánt. Ő segít vinni."]},
     ask("Milyen az elefánt?", "Az elefánt nehéz."),
+    {"t": "say", "lines": ["Az elefánt hátára egy madártoll száll.", "Az elefánt nem is érzi. A madártoll könnyű."]},
     rep("A madártoll könnyű."),
     {"t": "find", "place": "hall", "cast": [], "props": [{"id": "szeles", "pic": "ajto", "x": 0.3, "y": 0.5, "s": 0.36, "sx": 1.5}, {"id": "keskeny", "pic": "ajto", "x": 0.74, "y": 0.5, "s": 0.36, "sx": 0.6}],
      "lines": ["Hazaértek. Az elefánt behozza a kosarat."], "prompt": "op_szeles_q", "answer": "szeles", "reply": ["op_szeles", "st8_elefant_befer"]},
@@ -111,26 +111,25 @@ LESSONS = [
 ]},
 
 # 4 ------------------------------------------------------------------ A törpe formái
+# Goal: help the dwarf build a house from his shapes, so that the cat can come and visit it.
 {"id": "ch8_formak", "beats": [
     {"t": "say", "place": "playroom", "props": [], "cast": EMMA_TORPE_HAPPY, "lines": [T("st8_torpe_formai"), T("Házat építek belőlük.")]},
     ask(T("Segítesz nekem, Emma?"), "Igen, segítek!"),
-    {"t": "meet", "props": [], "cast": cards("negyzet", "teglalap"), "lines": ["Ebből lesz a fal és az ajtó. Mik ezek?"],
-     "prompt": "st_erintsd_meg", "who": ["negyzet", "teglalap"]},
-    {"t": "find", "cast": cards("haromszog", "teglalap", "kor", "negyzet"), "lines": ["Most kell egy tető a házra."], "prompt": "q_haromszog",
+    {"t": "say", "props": [], "cast": cards("negyzet", "teglalap"), "lines": [T("A fal négyzet. Az ajtó téglalap.")]},
+    {"t": "find", "cast": cards("haromszog", "teglalap", "kor", "negyzet"), "lines": ["Most kell egy tető a házra.", T("Ahhoz háromszög kell!")], "prompt": "q_haromszog",
      "answer": "haromszog", "among": ["teglalap", "kor", "negyzet"], "reply": ["st8_a_teto_haromszog"]},
     rep("st8_a_teto_haromszog", cast=EMMA_TORPE_HAPPY),
     {"t": "find", "cast": cards("negyzet", "kor", "teglalap", "haromszog"), "lines": ["Kész a ház! A törpe megéhezett. Tányért keres."], "prompt": "q_kor",
      "answer": "kor", "among": ["negyzet", "teglalap", "haromszog"], "reply": ["st8_a_tanyer_kor"]},
     ask("Milyen alakú a tányér?", "A tányér kör alakú.", cast=EMMA_TORPE),
     {"t": "step", "lines": ["Emma lerajzolja a házat. A tányér mellé odaírja: kör. Írd le!"], "step": {"t": "trace", "word": "kor"}},
-    {"t": "find", "cast": cards("kup", "sziv", "korong", "csillag"), "lines": ["Este lett. A törpe felnéz az égre."], "prompt": "q_csillag",
-     "answer": "csillag", "among": ["kup", "sziv", "korong"], "reply": ["st8_csillag_az_egen"]},
-    rep("st8_csillag_az_egen", cast=EMMA_TORPE),
+    {"t": "say", "cast": cards("csillag"), "lines": ["Este lett. A törpe felnéz az égre.", "st8_csillag_az_egen"]},
+    rep("st8_csillag_az_egen"),
     {"t": "find", "cast": cards("nyil", "kor", "sziv", "kup"), "lines": ["A cica látogatóba jön. De merre van a ház?"], "prompt": "q_nyil",
      "answer": "nyil", "among": ["kor", "sziv", "kup"], "reply": ["st8_a_nyil_mutatja"]},
     ask("Mi mutatja az utat?", "A nyíl mutatja.", cast=[{"id": "emma", "x": 0.2}, {"id": "torpe", "x": 0.5, "sz": 0.5}, {"id": "cica", "x": 0.8, "act": "happy"}]),
     {"t": "say", "lines": [C("Megtaláltam! De szép ház!"), E("Teszek az ajtóra egy szívet.")]},
-    {"t": "find", "cast": cards("kor", "sziv", "haromszog"), "prompt": "q_sziv", "answer": "sziv", "among": ["kor", "haromszog"], "reply": ["w_sziv"]},
+    {"t": "step", "cast": [{"id": "emma", "x": 0.2, "act": "happy"}, {"id": "torpe", "x": 0.5, "sz": 0.5, "act": "happy"}, {"id": "cica", "x": 0.8, "act": "happy"}],
     {"t": "step", "cast": [{"id": "emma", "x": 0.2, "act": "happy"}, {"id": "torpe", "x": 0.5, "sz": 0.5, "act": "happy"}, {"id": "cica", "x": 0.8, "act": "happy"}],
      "lines": ["A szív alá névtábla kerül. Rakd ki: szív!"], "step": {"t": "spell", "words": ["sziv"], "n": 1}},
     rep("De szép ház!"),
@@ -138,6 +137,7 @@ LESSONS = [
 ]},
 
 # 5 ------------------------------------------------------------------ Pöttyös, csíkos, foltos
+# Goal: get Emma and the cat dressed (and clean) for the garden party.
 {"id": "ch8_minta", "beats": [
     {"t": "say", "place": "bedroom", "props": [], "cast": [{"id": "emma", "x": 0.35}, {"id": "cica", "x": 0.72}],
      "lines": [E("Ma kerti buli lesz!"), "st8_mit_vegyunk_fel", "Emma kinyitja a szekrényt. Rá van írva: ruha."]},
@@ -146,8 +146,7 @@ LESSONS = [
     {"t": "find", "cast": cards("csikos", "foltos", "pettyes"), "lines": ["Emma a pöttyös ruhát kéri."], "prompt": "st8_melyik_pottyos",
      "answer": "pettyes", "among": ["csikos", "foltos"], "reply": ["st8_pottyos_mint_katica"]},
     rep("st8_pottyos_mint_katica", cast=[{"id": "emma", "x": 0.35, "act": "happy"}, {"id": "cica", "x": 0.72}]),
-    {"t": "find", "cast": cards("pettyes", "csikos", "foltos"), "lines": ["A cica csíkos sálat szeretne."], "prompt": "st8_melyik_csikos",
-     "answer": "csikos", "among": ["pettyes", "foltos"], "reply": ["st8_csikos_mint_zebra"]},
+    {"t": "say", "cast": cards("csikos"), "lines": ["A cica csíkos sálat szeretne.", E("Tessék, cica!"), "st8_csikos_mint_zebra"]},
     ask("Milyen a zebra?", "A zebra csíkos.", cast=[{"id": "emma", "x": 0.35}, {"id": "cica", "x": 0.72, "act": "happy"}]),
     {"t": "say", "place": "garden", "cast": [{"id": "emma", "x": 0.25}, {"id": "cica", "x": 0.7, "act": "sad"}],
      "lines": ["st8_cica_sarban", "Most a cica piszkos és foltos."]},
@@ -170,6 +169,7 @@ LESSONS = [
 ]},
 
 # 6 ------------------------------------------------------------------ Erős vagyok!
+# Goal: gym class with the dwarf – jump, count, score a goal and earn the 'strong' medal.
 {"id": "ch8_torna", "beats": [
     {"t": "say", "place": "garden", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "dance"}, {"id": "torpe", "x": 0.72, "sz": 0.5, "act": "dance"}],
      "lines": ["st8_torna_ora", T("Kiírjuk a táblára, mi lesz ma!")]},
@@ -197,26 +197,28 @@ LESSONS = [
 ]},
 
 # 7 ------------------------------------------------------------------ Emlékszel?
+# Goal: Emma's picture for the dwarf got torn – put it together, finish drawing it and give it to him.
 {"id": "ch8_emlekszel", "beats": [
     {"t": "say", "place": "throne", "props": [], "cast": [{"id": "emma", "x": 0.2, "act": "sad"}, {"id": "torpe", "x": 0.5, "sz": 0.5}, {"id": "cica", "x": 0.8, "act": "run"}],
      "lines": ["Emma képet rajzolt a törpének.", "De jaj! A cica ráugrott, és a kép elszakadt.", E("Semmi baj. Rakjuk össze!")]},
     {"t": "puzzle", "pic": "pz_ch8_emlekszel", "name": "torpe"},
     ask(T("De szép kép! Ki van rajta?"), "A törpe és a cica.", cast=EMMA_TORPE_HAPPY),
-    {"t": "find", "cast": [], "props": [{"id": "big", "pic": "cipo", "x": 0.3, "y": 0.55, "s": 0.4}, {"id": "small", "pic": "cipo", "x": 0.72, "y": 0.62, "s": 0.16}],
-     "lines": ["A képen egy cipő is van.", "st8_emlekszel"], "prompt": "op_kicsi_q", "answer": "small", "reply": ["op_kicsi"]},
-    rep("A kicsi cipő a törpéé.", props=[], cast=EMMA_TORPE),
-    {"t": "find", "place": "station", "cast": [], "props": [{"id": "hosszu", "pic": "vonat", "x": 0.5, "y": 0.36, "s": 0.5, "n": 3}, {"id": "rovid", "pic": "vonat", "x": 0.5, "y": 0.62, "s": 0.22}],
-     "lines": ["A vonat is rajta van. Emlékszel a vonatra?"], "prompt": "op_hosszu_q", "answer": "hosszu", "reply": ["op_hosszu"]},
-    ask("Milyen volt a vonat?", "A vonat hosszú volt.", place="throne", props=[], cast=EMMA_TORPE),
-    {"t": "find", "cast": cards("foltos", "pettyes", "csikos"), "lines": ["A cica sálja is látszik a képen."], "prompt": "st8_melyik_csikos",
-     "answer": "csikos", "among": ["foltos", "pettyes"], "reply": ["st8_csikos_mint_zebra"]},
-    rep("st8_csikos_mint_zebra", cast=EMMA_TORPE),
+    {"t": "find", "cast": [], "props": [{"id": "big", "pic": "kalap", "x": 0.3, "y": 0.55, "s": 0.38}, {"id": "small", "pic": "kalap", "x": 0.72, "y": 0.62, "s": 0.14}],
+     "lines": ["A törpe nézi a képet. A kalapja lemaradt róla!", "Emma odarajzolja."], "prompt": "st8_melyik_a_torpe_kalapja", "answer": "small", "reply": ["st8_pici_kalap"]},
+    rep("st8_pici_kalap", props=[], cast=EMMA_TORPE_HAPPY),
+    {"t": "find", "cast": [], "props": [{"id": "hosszu", "pic": "vonat", "x": 0.5, "y": 0.36, "s": 0.5, "n": 3}, {"id": "rovid", "pic": "vonat", "x": 0.5, "y": 0.62, "s": 0.22}],
+     "lines": ["A törpe a vonatot is kéri a képre.", "Emlékszel? Melyikkel utaztak?"], "prompt": "op_hosszu_q", "answer": "hosszu", "reply": ["op_hosszu"]},
+    ask("Milyen volt a vonat?", "A vonat hosszú volt.", props=[], cast=EMMA_TORPE),
+    {"t": "say", "cast": [{"id": "emma", "x": 0.2}, {"id": "torpe", "x": 0.5, "sz": 0.5}, {"id": "cica", "x": 0.8, "act": "happy"}],
+     "lines": [C("Miau! Engem is rajzolj le!"), "Emma lerajzolja a cicát a csíkos sáljában.", "st8_csikos_mint_zebra"]},
+    rep("st8_csikos_mint_zebra"),
     {"t": "say", "lines": [E("Rajzolok még rá valamit, mert szeretlek!")]},
     {"t": "find", "cast": cards("kor", "sziv", "haromszog"), "prompt": "q_sziv", "answer": "sziv", "among": ["kor", "haromszog"], "reply": ["w_sziv"]},
     {"t": "step", "cast": EMMA_TORPE, "lines": ["Emma ráírja a képre, kié lesz. Írd le: törpe!"], "step": {"t": "trace", "word": "torpe"}},
     {"t": "step", "lines": ["Alá pedig a saját nevét írja. Rakd ki: Emma!"], "step": {"t": "spell", "words": ["emma"], "n": 1}},
     ask("Kinek rajzolt Emma képet?", "A törpének."),
-    {"t": "meet", "cast": EMMA_TORPE, "lines": [T("Köszönöm, Emma! Kiteszem a falra."), "st8_te_vagy_a_legjobb"], "prompt": "st_erintsd_meg", "who": ["emma", "torpe"], "act": "dance"},
+    {"t": "say", "cast": [{"id": "emma", "x": 0.3, "act": "dance"}, {"id": "torpe", "x": 0.72, "sz": 0.5, "act": "dance"}],
+     "lines": [T("Köszönöm, Emma! Kiteszem a falra."), "st8_te_vagy_a_legjobb"]},
     rep("Te vagy a legjobb!"),
     {"t": "reward", "lines": ["st8_kaptal_aranykorona"]},
 ]},
