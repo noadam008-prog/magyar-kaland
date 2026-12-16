@@ -160,6 +160,10 @@ def main():
                 problems.append(f"{les['id']}: fewer than two writing steps")
             if not 2 <= kinds.count("ask") <= 4 or not 2 <= kinds.count("repeat") <= 5:
                 problems.append(f"{les['id']}: needs 2-4 ask and 2-5 repeat (has {kinds.count('ask')} / {kinds.count('repeat')})")
+            meets = [b for b in les["beats"] if b["t"] == "meet"]
+            if len(meets) > 1 or any(len(b.get("who", [])) > 3 or not b.get("lines") for b in meets):
+                problems.append(f"{les['id']}: at most one 'touch each card' (meet) beat, with a lead-in line and at most 3 cards "
+                                f"(has {len(meets)}, sizes {[len(b.get('who', [])) for b in meets]})")
             if kinds[-1] != "reward":
                 problems.append(f"{les['id']}: must end with the reward beat")
             def deep(v, text=False):  # convert every line, at any depth (seek spots, cook steps, doors...)
