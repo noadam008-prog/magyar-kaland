@@ -58,4 +58,8 @@ def patch(src):
     # recorder: listen for the given time (default 3 s as before)
     src = rep(src, '_e.useMic=function(e,n){', '_e.useMic=function(e,n,m){')
     src = rep(src, 'for(let e=0;e<30;e++){await new Promise(e=>setTimeout(e,100))', 'for(let e=0;e<(m?Math.ceil(m/100):30);e++){await new Promise(e=>setTimeout(e,100))')
+    # tracing in a lesson always shows the guide she is used to (numbered start dots, arrows, the demo);
+    # it used to get harder each time a lesson was replayed, and at the third play the guide vanished
+    src = rep(src, 'H = Math.max(b.writeLevel ?? 1, S),', 'H = b.writeLevel ?? 1,')
+    src = rep(src, 'N = Math.max(g.writeLevel ?? 1, c),', 'N = g.writeLevel ?? 1,')
     return src
