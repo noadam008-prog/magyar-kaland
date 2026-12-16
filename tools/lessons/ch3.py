@@ -131,7 +131,6 @@ LESSONS = [
     {"t": "find", "place": "ballroom", "props": [], "cast": [{"id": "piros_alma", "x": 0.14, "sz": 0.6}, {"id": "zold_alma", "x": 0.38, "sz": 0.6}, {"id": "sarga_banan", "x": 0.62, "sz": 0.6}, {"id": "zold_korte", "x": 0.86, "sz": 0.6}],
      "lines": ["Jönnek a vendégek! Mit esznek?", "st_gyumolcs_a_balra", "A piros almát a trónra tesszük, a királynak."],
      "prompt": "lhol_piros_alma", "answer": "piros_alma", "among": ["zold_alma", "sarga_banan", "zold_korte"], "reply": ["lnev_piros_alma"]},
-    {"t": "find", "lines": ["A cica a zöld almát kéri."], "prompt": "lhol_zold_alma", "answer": "zold_alma", "among": ["piros_alma", "sarga_banan", "zold_korte"], "reply": ["lnev_zold_alma"]},
     {"t": "say", "place": "ballroom_c", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "dance"}, {"id": "cica", "x": 0.7, "act": "dance"}], "lines": ["st_szep_terem"]},
     rep("st_szep_terem"),
     {"t": "reward", "lines": ["st_valaszd_szint"]},

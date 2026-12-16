@@ -134,7 +134,7 @@ LESSONS = [
 
 # 4 ------------------------------------------------------------------ Kicsi, puha állatok
 {"id": "ch17_kisallatok", "beats": [
-    # Goal: today Emma feeds the small animals; the puppy leads her to them and then walks her round until evening.
+    # Goal: today Emma feeds the small animals; the puppy leads her to them; all three get fed, then everybody goes home for the night.
     {"t": "say", "place": "farm", "props": [], "cast": [{"id": "kiskutya", "x": 0.4, "sz": 0.5, "act": "happy"}, {"id": "emma", "x": 0.75, "act": "happy"}],
      "lines": ["Nagypapa azt mondja: ma Emma eteti meg a kis állatokat.", "st17_kiskutya_szalad", "Ő tudja, hol laknak!"]},
     rep("Szia, kiskutya!"),
@@ -150,13 +150,11 @@ LESSONS = [
          lines=["Magokat is hoztunk. De hova tűntek?"]),
     ask("Ki eszi a magokat?", "A hörcsög eszi."),
     spell("kutya", "Mindenki jóllakott! A kiskutya megmutatja a házát is.", "Nincs rajta név! Rakd ki: kutya!"),
-    {"t": "say", "place": "forest", "props": [], "cast": [{"id": "vadasz", "x": 0.3, "sz": 0.62}, {"id": "tacsko", "x": 0.7, "sz": 0.45}],
-     "lines": ["A kiskutya ugatni kezd. Ki jön ott?", "st17_vadasz_tacsko"]},
-    rep("A kutyája egy tacskó."),
-    {"t": "say", "place": "garden", "props": [{"id": "fa", "x": 0.6, "y": 0.42, "s": 0.6}],
-     "cast": [{"id": "cica", "x": 0.6, "dy": -0.35, "sz": 0.4, "act": "happy"}, {"id": "eger", "x": 0.2, "sz": 0.3}],
-     "lines": ["A tacskó megkergeti a cicát.", "st17_cica_faramaszik"]},
-    ask("Hova mászik a cica?", "A fára mászik."),
+    {"t": "pet", "place": "farm", "props": [], "cast": [{"id": "tengerimalac", "x": 0.5, "sz": 0.6}],
+     "lines": ["A tengerimalac még nem evett. Fél egy kicsit."], "prompt": "Simogasd meg a tengerimalacot!", "who": "tengerimalac", "times": 3,
+     "reply": ["Most már nem fél. Ő is eszik!"]},
+    rep("Jó étvágyat!"),
+    ask("Ki félt egy kicsit?", "A tengerimalac."),
     {"t": "say", "place": "farm", "props": [], "cast": [{"id": "emma", "x": 0.3}, NP],
      "lines": [N("Este van. Minden állat hazamegy."), N("Ki lakik a tanyán, és ki a vadonban?")]},
     {"t": "sort", "bins": [{"world": "tanya", "icon": "tehen", "items": ["nyul", "eger", "kiskutya"]},
