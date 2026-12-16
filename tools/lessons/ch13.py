@@ -38,14 +38,15 @@ def ab(a, b):
 
 LESSONS = [
 # 1 ------------------------------------------------------------------ Reggeli: ki mit iszik?
+# Goal: breakfast gets made, and everybody (Emma, papa) gets the food and drink they ask for.
 {"id": "ch13_reggeli", "beats": [
     {"t": "say", "place": "kitchen", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "mama", "x": 0.72}],
      "lines": [M("st13_jo_reggelt")]},
     ask("Mit kérsz reggelire?", "Kenyeret kérek."),
     {"t": "step", "lines": [M("Jó! Írjuk fel, mi kell a reggelihez!"), "Az első a kenyér. Ebben van egy új betű."],
      "step": {"t": "letter", "l": "ny", "word": "kenyer"}},
-    {"t": "meet", "place": "kitchen", "props": [], "cast": pics("kenyer", "vaj", "lekvar", "mez"),
-     "lines": ["st13_mi_van_reggelire"], "prompt": "st_erintsd_meg", "who": ["kenyer", "vaj", "lekvar", "mez"]},
+    {"t": "say", "place": "kitchen", "props": [], "cast": pics("kenyer", "vaj", "lekvar", "mez"),
+     "lines": [E("Felírtam! És mi van még reggelire?"), M("Van kenyér, vaj, lekvár és méz.")]},
     {"t": "say", "place": "kitchen", "props": [{"id": "piritos_suto", "x": 0.6, "y": 0.55, "s": 0.34}], "cast": [{"id": "emma", "x": 0.22}],
      "lines": ["st13_piritos", E("Kész a pirítós! Tegyünk rá valamit!")]},
     {"t": "cook", "into": "tanyer", "mix": False, "steps": [{"item": "kenyer", "n": 1, "line": "fz_reggeli_1"}, {"item": "sajt", "n": 2, "line": "fz_reggeli_2"}, {"item": "eper", "n": 3, "line": "fz_reggeli_3"}]},
@@ -72,12 +73,13 @@ LESSONS = [
 ]},
 
 # 2 ------------------------------------------------------------------ A piacon elbújt a cica
+# Goal: buy everything on the list for the soup, and bring the cat home too (it hides on the way).
 {"id": "ch13_piac", "beats": [
-    {"t": "say", "place": "kitchen", "props": [], "cast": [{"id": "mama", "x": 0.3}, {"id": "emma", "x": 0.72, "act": "happy"}],
-     "lines": [M("st13_levest_fozunk"), M("st13_menjunk_piacra")]},
+    {"t": "say", "place": "kitchen", "props": [], "cast": [{"id": "mama", "x": 0.25}, {"id": "emma", "x": 0.55, "act": "happy"}, {"id": "cica", "x": 0.85, "sz": 0.7}],
+     "lines": [M("st13_levest_fozunk"), M("st13_menjunk_piacra"), C("Miau! Én is megyek!")]},
     {"t": "step", "lines": [M("Írjunk listát! Kell a levesbe hagyma."), "Írd fel a listára: hagyma!"], "step": {"t": "trace", "word": "hagyma"}},
-    {"t": "meet", "place": "market", "props": [], "cast": pics("sargarepa", "burgonya", "hagyma", "paprika"),
-     "lines": ["st13_zoldsegek", E("Mi ez a sok zöldség?")], "prompt": "st_erintsd_meg", "who": ["sargarepa", "burgonya", "hagyma", "paprika"]},
+    {"t": "say", "place": "market", "props": [], "cast": pics("sargarepa", "burgonya", "hagyma", "paprika"),
+     "lines": ["st13_zoldsegek", E("Mi ez a sok zöldség?"), M("Sárgarépa, burgonya, hagyma és paprika.")]},
     rep("st13_zoldsegek"),
     {"t": "find", "place": "market", "props": [], "cast": pics("paradicsom", "uborka", "paprika"),
      "lines": [M("Kell még valami a levesbe.")], "prompt": "st13_melyik_piros_kerek", "answer": "paradicsom", "among": ["uborka", "paprika"], "reply": ["st13_piros_paradicsom"]},
@@ -105,6 +107,7 @@ LESSONS = [
 ]},
 
 # 3 ------------------------------------------------------------------ Levest főzünk
+# Goal: cook the soup from pot to plate, and taste it without getting burnt.
 {"id": "ch13_leves", "beats": [
     {"t": "say", "place": "kitchen", "props": [], "cast": [{"id": "mama", "x": 0.3}, {"id": "emma", "x": 0.72, "act": "happy"}],
      "lines": [M("st13_fozzunk"), M("st13_mi_kell_fozeshez")]},
@@ -137,6 +140,7 @@ LESSONS = [
 ]},
 
 # 4 ------------------------------------------------------------------ Gyümölcssaláta papának
+# Goal: surprise papa with a fruit salad that has his name on it.
 {"id": "ch13_gyumolcs", "beats": [
     {"t": "say", "place": "kitchen", "props": [{"id": "gyumolcs", "x": 0.5, "y": 0.4, "s": 0.36}], "cast": [{"id": "emma", "x": 0.18, "act": "happy"}, {"id": "cica", "x": 0.85, "sz": 0.7}],
      "lines": [E("Lepjük meg papát!"), "st13_gyumolcssalata", C("Miau! Hol a gyümölcs?")]},
@@ -155,9 +159,8 @@ LESSONS = [
     {"t": "drag", "place": "kitchen", "props": [], "cast": [{"id": "tal", "x": 0.75, "sz": 0.55}],
      "lines": [C("És az én szőlőm? Az is kell bele!")], "prompt": "st13_tedd_a_talba", "items": ["szolo", "cipo", "kalap"], "answer": "szolo", "to": "tal", "reply": ["st13_szolo_talban"]},
     rep("st13_szolo_talban"),
-    {"t": "meet", "place": "kitchen", "props": [], "cast": pics("dinnye", "sargadinnye", "barack", "sargabarack"),
-     "lines": [C("És ezek mik? Ezekből mi lesz?"), "st13_nyari_gyumolcs"], "prompt": "st_erintsd_meg", "who": ["dinnye", "sargadinnye", "barack", "sargabarack"],
-     "reply": [E("Ezek holnapra maradnak.")]},
+    {"t": "say", "place": "kitchen", "props": [], "cast": pics("dinnye", "sargadinnye", "barack", "sargabarack"),
+     "lines": [C("És ezek mik? Ezekből mi lesz?"), E("Dinnye és barack."), "st13_nyari_gyumolcs", E("Ezek holnapra maradnak.")]},
     {"t": "step", "lines": [E("Kész a saláta! Írjuk rá, kié lesz."), "Most írd le: papa!"], "step": {"t": "trace", "word": "papa"}},
     {"t": "say", "place": "dining", "props": [{"id": "gyumolcs", "x": 0.5, "y": 0.5, "s": 0.34}], "cast": [{"id": "emma", "x": 0.15, "act": "happy"}, {"id": "papa", "x": 0.85, "act": "eat"}],
      "lines": [P("Gyümölcssaláta! Rajta van a nevem!"), "st13_megkostoljuk", P("st13_finom")]},
@@ -167,21 +170,24 @@ LESSONS = [
 ]},
 
 # 5 ------------------------------------------------------------------ Epres turmix a kertből
+# Goal: pick fruit in the garden and turn it into a strawberry smoothie Emma can drink.
 {"id": "ch13_bogyok", "beats": [
     {"t": "say", "place": "garden", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "mama", "x": 0.72}],
      "lines": [M("st13_bogyot_szedunk"), M("Turmixot csinálunk belőle!")]},
     {"t": "step", "lines": [M("Mi kell a turmixba? Írjuk fel!"), "Rakd ki: eper!"], "step": {"t": "spell", "words": ["eper"], "n": 1}},
-    {"t": "meet", "place": "garden", "props": [], "cast": pics("eper", "malna", "afonya", "ribizli"),
-     "lines": [E("Mennyi bogyó! Melyik az eper?")], "prompt": "st_erintsd_meg", "who": ["eper", "malna", "afonya", "ribizli"]},
+    {"t": "say", "place": "garden", "props": [], "cast": pics("eper", "malna", "ribizli"),
+     "lines": [E("Mennyi bogyó!"), M("Ez itt eper, ez málna, ez meg ribizli.")]},
+    {"t": "drag", "place": "garden", "props": [], "cast": [{"id": "kosar", "x": 0.75, "sz": 0.55}],
+     "lines": [M("A turmixba eper kell.")], "prompt": "Tedd az epret a kosárba!", "items": ["ko", "eper", "csiga"], "answer": "eper", "to": "kosar",
+     "reply": [M("Ügyes! Ez az eper.")]},
     {"t": "find", "place": "garden", "props": [], "cast": pics("eper", "afonya", "szilva"),
      "lines": [M("Én egy kéket is megkóstolok.")], "prompt": "st13_melyik_kek", "answer": "afonya", "among": ["eper", "szilva"], "reply": ["st13_afonya_kek"]},
     rep("st13_afonya_kek"),
-    {"t": "meet", "place": "garden", "props": [], "cast": pics("cseresznye", "meggy", "szilva"),
-     "lines": [E("Nézd, ott fent is van gyümölcs! Mik ezek?")], "prompt": "st_erintsd_meg", "who": ["cseresznye", "meggy", "szilva"], "reply": ["st13_a_fan"]},
+    {"t": "say", "place": "garden", "props": [], "cast": pics("cseresznye", "meggy", "szilva"),
+     "lines": [E("Nézd, ott fent is van gyümölcs! Mik ezek?"), M("Cseresznye, meggy és szilva."), "st13_a_fan"]},
     ask("Hol nő a cseresznye?", "A fán nő."),
-    {"t": "drag", "place": "kitchen", "props": [], "cast": [{"id": "turmixgep", "x": 0.75, "sz": 0.55}],
-     "lines": [M("Tele a kosár. Most jön a turmixgép!")], "prompt": "st13_mi_megy_turmixba", "items": ["eper", "kanal", "szalveta"], "answer": "eper", "to": "turmixgep",
-     "reply": [E("Az eper megy bele!")]},
+    {"t": "say", "place": "kitchen", "props": [], "cast": [{"id": "emma", "x": 0.15, "act": "happy"}, {"id": "mama", "x": 0.42}, {"id": "turmixgep", "x": 0.78, "sz": 0.55}],
+     "lines": [M("Tele a kosár. Most jön a turmixgép!"), E("Az eper megy bele!")]},
     {"t": "cook", "into": "turmixgep", "mix": True, "steps": [{"item": "eper", "n": 3, "line": "fz_bogyok_1"}, {"item": "malna", "n": 2, "line": "fz_bogyok_2"}, {"item": "banan", "n": 1, "line": "fz_bogyok_3"}]},
     rep("st13_epres_turmix"),
     ask("Milyen a turmix?", "Piros és édes."),
@@ -196,12 +202,13 @@ LESSONS = [
 ]},
 
 # 6 ------------------------------------------------------------------ Kuglóf nagymamának
+# Goal: grandma is coming, so bake her a kuglóf and give it to her.
 {"id": "ch13_suti", "beats": [
     {"t": "say", "place": "kitchen", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "mama", "x": 0.72}],
      "lines": [M("st13_nagymama_jon"), M("st13_sussunk")]},
     ask("Ki jön ma?", "Nagymama jön."),
-    {"t": "meet", "place": "kitchen", "props": [], "cast": pics("liszt", "cukor", "tojas", "vaj"),
-     "lines": [E("Még soha nem sütöttem kuglófot!"), "st13_kell_bele"], "prompt": "st_erintsd_meg", "who": ["liszt", "cukor", "tojas", "vaj"]},
+    {"t": "say", "place": "kitchen", "props": [], "cast": pics("liszt", "cukor", "tojas", "vaj"),
+     "lines": [E("Még soha nem sütöttem kuglófot!"), "st13_kell_bele", M("Liszt, cukor, tojás és vaj.")]},
     {"t": "step", "lines": [M("Írjuk fel, hogy ne felejtsük el!"), "Írd fel a receptre: liszt!"], "step": {"t": "trace", "word": "liszt"}},
     {"t": "drag", "place": "kitchen", "props": [], "cast": [{"id": "tal", "x": 0.75, "sz": 0.55}],
      "lines": [M("Itt a nagy tál.")], "prompt": "st13_tedd_tojast", "items": ["tojas", "zokni", "ko"], "answer": "tojas", "to": "tal", "reply": ["st13_tojas_talban"]},
@@ -211,9 +218,9 @@ LESSONS = [
      "lines": ["st13_osszekeverjuk"], "prompt": "Keverd meg! Érintsd meg a robotgépet!", "who": "robotgep", "times": 3,
      "then": {"cast": {"emma": {"act": "happy"}}}, "reply": [M("Szép sima a tészta!")]},
     ask("Mit csinál a robotgép?", "Keveri a tésztát."),
-    {"t": "meet", "place": "kitchen", "props": [], "cast": pics("mazsola", "dio", "mandula", "mak"),
-     "lines": [M("Nagymama szereti, ha van benne valami."), "st13_mi_keruljon_bele"], "prompt": "st_erintsd_meg", "who": ["mazsola", "dio", "mandula", "mak"],
-     "reply": [E("Mazsola legyen benne!")]},
+    {"t": "say", "place": "kitchen", "props": [], "cast": pics("mazsola", "dio", "mandula", "mak"),
+     "lines": [M("Nagymama szereti, ha van benne valami."), M("Van mazsola, dió, mandula és mák.")]},
+    ask("Mi kerüljön bele?", "Mazsola legyen benne!"),
     {"t": "say", "place": "kitchen", "props": [], "cast": [{"id": "tepsi", "x": 0.25, "sz": 0.5}, {"id": "suto", "x": 0.7, "sz": 0.6}],
      "lines": ["st13_sutobe", "st13_fahej_illat"]},
     {"t": "say", "place": "kitchen", "props": [{"id": "kuglof", "x": 0.5, "y": 0.5, "s": 0.42}], "cast": [{"id": "emma", "x": 0.2, "act": "happy"}],
@@ -230,6 +237,7 @@ LESSONS = [
 ]},
 
 # 7 ------------------------------------------------------------------ Ebéd: só vagy cukor?
+# Goal: Emma is hungry; papa's lunch needs salt, and she finds out which jar is the salt.
 {"id": "ch13_ebed", "beats": [
     {"t": "say", "place": "kitchen", "props": [], "cast": [{"id": "emma", "x": 0.3}, {"id": "papa", "x": 0.72}],
      "lines": [E("st13_ehes_vagyok"), P("st13_ebed_keszul")]},
@@ -260,6 +268,7 @@ LESSONS = [
 ]},
 
 # 8 ------------------------------------------------------------------ A zöld ebéd és a nyúl
+# Goal: Emma will not taste the green lunch; a hungry rabbit guest shows her why to try it.
 {"id": "ch13_zold", "beats": [
     {"t": "say", "place": "kitchen", "props": [{"id": "spenot", "x": 0.5, "y": 0.55, "s": 0.3}], "cast": [{"id": "mama", "x": 0.2}, {"id": "emma", "x": 0.82, "act": "sad"}],
      "lines": ["st13_cica_nem_szereti", M("st13_zold_fozelek")]},
@@ -290,6 +299,7 @@ LESSONS = [
 ]},
 
 # 9 ------------------------------------------------------------------ Megterítünk a vendégeknek
+# Goal: lay the table before grandma arrives for dinner.
 {"id": "ch13_teritek", "beats": [
     {"t": "say", "place": "dining", "props": [], "cast": [{"id": "mama", "x": 0.3}, {"id": "emma", "x": 0.72, "act": "happy"}],
      "lines": [M("Jön nagymama vacsorára."), M("st13_teritsunk")]},
@@ -319,6 +329,7 @@ LESSONS = [
 ]},
 
 # 10 ----------------------------------------------------------------- Piknik: ki vitte el a sajtot?
+# Goal: have a picnic; the cheese vanishes from the basket and Emma finds who took it.
 {"id": "ch13_piknik", "beats": [
     {"t": "say", "place": "kitchen", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "papa", "x": 0.72}],
      "lines": [P("st13_piknik"), P("st13_mit_viszunk")]},
@@ -350,12 +361,13 @@ LESSONS = [
 ]},
 
 # 11 ----------------------------------------------------------------- Édes teadélután
+# Goal: buy sweets with grandma and give a tea party for the teddy and the cat.
 {"id": "ch13_edesseg", "beats": [
     {"t": "say", "place": "market", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "nagymama", "x": 0.72}],
      "lines": [N("st13_nagymama_edesseg")]},
     ask("Kérsz valami édeset?", "Igen, kérek szépen!"),
-    {"t": "meet", "place": "market", "props": [], "cast": pics("fank", "muffin", "kakaos_csiga", "keksz"),
-     "lines": [E("Mi ez a sok finomság?")], "prompt": "st_erintsd_meg", "who": ["fank", "muffin", "kakaos_csiga", "keksz"], "reply": ["st13_pekseg_illat"]},
+    {"t": "say", "place": "market", "props": [], "cast": pics("fank", "muffin", "kakaos_csiga", "keksz"),
+     "lines": [E("Mi ez a sok finomság?"), N("Fánk, muffin, kakaós csiga és keksz."), "st13_pekseg_illat"]},
     rep("st13_pekseg_illat"),
     {"t": "step", "lines": [E("Viszek a macinak és a cicának is! Meghívom őket."), "Írd rá a meghívóra: maci!"], "step": {"t": "trace", "word": "maci"}},
     {"t": "cook", "into": "tanyer", "mix": False, "steps": [{"item": "fank", "n": 1, "line": "fz_edesseg_1"}, {"item": "keksz", "n": 3, "line": "fz_edesseg_2"}, {"item": "cukorka", "n": 2, "line": "fz_edesseg_3"}]},
@@ -379,6 +391,7 @@ LESSONS = [
 ]},
 
 # 12 ----------------------------------------------------------------- Rend a konyhában
+# Goal: tidy the kitchen after dinner so everything is clean and put away by bedtime.
 {"id": "ch13_rendrakas", "beats": [
     {"t": "say", "place": "kitchen", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.15}, {"id": "edeny", "x": 0.5, "sz": 0.5}, {"id": "mama", "x": 0.85}],
      "lines": ["st13_vacsora_utan", M("st13_sok_edeny")]},
@@ -405,6 +418,7 @@ LESSONS = [
 ]},
 
 # 13 ----------------------------------------------------------------- Emma szakácskönyve
+# Goal: write Emma's cookbook, one page for each dish they cooked, and give it a title.
 {"id": "ch13_emlekszel", "beats": [
     {"t": "say", "place": "kitchen", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.7}],
      "lines": [C("Emma, írjunk szakácskönyvet!"), "st13_emlekszel"]},
