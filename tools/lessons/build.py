@@ -325,12 +325,17 @@ def say_words(beats, worlds, audio):
     for r, i, w in sorted(cands):
         if len(after) < target and i not in after and w not in after.values():
             after[i] = w
-    out = []
+    out, scene, restore = [], {"cast": [], "props": []}, False
     for i, b in enumerate(beats):
+        if restore:  # the word step replaced the picture; put the story scene back
+            b = {**scene, **b}
+        restore = False
+        scene = {k: b.get(k, scene[k]) for k in scene}
         out.append(b)
         if i in after:
-            w = after[i]
-            out.append({"t": "repeat", "lines": ["mondd", "w_" + w], "clip": "w_" + w})
+            w = after[i]  # the word's own picture, alone and large, so it is clear what she is naming
+            out.append({"t": "repeat", "lines": ["mondd", "w_" + w], "clip": "w_" + w, "props": [], "cast": [{"id": w, "x": 0.5, "sz": 0.6}]})
+            restore = True
     said = [b["clip"][2:] for b in out if b["t"] == "repeat" and str(b.get("clip", "")).startswith("w_") and worlds.get(b["clip"][2:])]
     return out, said
 
