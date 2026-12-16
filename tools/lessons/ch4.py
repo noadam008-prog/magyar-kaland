@@ -66,7 +66,7 @@ LESSONS = [
     {"t": "sort", "props": [], "lines": ["A cica ételt is behozott! Mi játék és mi étel?"],
      "bins": [{"world": "jatek", "icon": "labda", "items": ["labda", "baba", "kocka"]}, {"world": "etel", "icon": "kenyer", "items": ["kifli", "kenyer", "leves"]}]},
     {"t": "find", "place": "playroom", "props": [], "cast": [{"id": "emma", "x": 0.15, "sz": 0.85}, {"id": "dob", "x": 0.42, "sz": 0.6}, {"id": "labda", "x": 0.64, "sz": 0.6}, {"id": "baba", "x": 0.86, "sz": 0.6}],
-     "lines": ["Rend van!", "st_emma_jatszani", "ltop_labda"], "prompt": "lhol_labda", "answer": "labda", "among": ["dob", "baba"],
+     "lines": ["Most rend van!", "st_emma_jatszani", "ltop_labda"], "prompt": "lhol_labda", "answer": "labda", "among": ["dob", "baba"],
      "then": {"cast": {"emma": {"act": "happy"}}}, "reply": [{"k": "st_koszonom", "who": "emma"}]},
     ask("Mit kér Emma?", "ltop_labda"),
     {"t": "pet", "place": "playroom", "props": [], "cast": [{"id": "cica", "x": 0.18, "sz": 0.8}, {"id": "dob", "x": 0.5, "sz": 0.7}, {"id": "maci", "x": 0.82, "sz": 0.8}],

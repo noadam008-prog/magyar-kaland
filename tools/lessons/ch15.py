@@ -152,7 +152,7 @@ LESSONS = [
     ask("Ki rúgta a gólt?", "Emma rúgta a gólt."),
     {"t": "say", "place": "park", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "ovono", "x": 0.72, "sz": 0.62}],
      "lines": [O("Nyert a csapatunk! Szép volt, Emma!")]},
-    rep("Nyert a csapatunk!"),
+    rep("A mi csapatunk nyert!"),
     {"t": "reward", "lines": ["st15_kaptal_fejpant"]},
 ]},
 
@@ -260,7 +260,7 @@ LESSONS = [
     ask("Ki olvas mesét?", "Papa olvas mesét."),
     {"t": "say", "place": "bedroom", "night": True, "props": [], "cast": [{"id": "emma", "x": 0.25, "act": "sleep"}, {"id": "papa", "x": 0.85, "sz": 0.8}],
      "lines": ["Vége a mesének. Emma elalszik.", "st15_ajtot_bezar", {"k": "st15_jo_ejt", "who": "papa"}]},
-    rep("Jó éjt, papa!"),
+    rep("Jó éjszakát, papa!"),
     {"t": "reward", "night": False, "lines": ["st15_kaptal_haloing"]},
 ]},
 ]
