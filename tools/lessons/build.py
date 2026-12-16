@@ -76,6 +76,7 @@ def main():
     only = [a for a in sys.argv[1:] if a.startswith("ch")]
     src = git_show(BASE, "app.js")
     words = {i: ast.literal_eval(h) for i, h in re.findall(r'\{id:"([a-z0-9_]+)",hu:("(?:[^"\\]|\\.)*")', src)}
+    worlds = {i: re.findall(r'"([^"]+)"', w) for i, w in re.findall(r'\{id:"([a-z0-9_]+)",hu:"(?:[^"\\]|\\.)*"[^{}]*?worlds:\[([^\]]*)\]', src)}
     src = patch_engine.patch(src)
     index = json.loads(git_show(BASE, "packs/index.json"))
     cur_index = json.load(open(os.path.join(ROOT, "packs", "index.json")))
@@ -128,6 +129,7 @@ def main():
         return hu
 
     chapter_keys = {}
+    word_report = []
     chapters = load_chapters(only)
     for chname, lessons in chapters:
         keys = set()
@@ -176,6 +178,12 @@ def main():
                 return key_of(v) if text and isinstance(v, str) else v
 
             beats = [deep(json.loads(json.dumps(b))) for b in les["beats"]]
+            beats, said = say_words(beats, worlds, index["audio"])
+            by_id[les["id"]]["words"] = said  # the Szavak-tab words she is asked to say here
+            by_id[les["id"]]["worlds"] = sorted({x for w in said for x in worlds[w]})
+            word_report.append((les["id"], said))
+            if os.environ.get("LF_SHOW") == les["id"]:
+                print(" > ".join(b["clip"] if str(b.get("clip", "")).startswith("w_") else (b.get("step") or b)["t"] for b in beats))
             keys |= set(re.findall(r'"(lf_[0-9a-f]{10})"', json.dumps(beats)))
             by_id[les["id"]]["beats"] = beats
             # lettersUpTo() reads the letters a child knows from lesson.steps, so list the letters taught here
@@ -226,6 +234,8 @@ def main():
     if problems:
         raise SystemExit("\n".join(["PROBLEMS:"] + problems))
     if check:
+        few = [f"{i} ({len(w)})" for i, w in word_report if len(w) < 3]
+        print(f"say-the-word steps: {sum(len(w) for _, w in word_report)} in {len(word_report)} lessons" + (f"; fewer than 3 in: {', '.join(few)}" if few else ""))
         print(f"check ok: {len(new_text)} new lines")
         return
 
@@ -275,6 +285,54 @@ LETTER_IDS = {**{c: c for c in "abcdefghijklmnopqrstuvwxyz"}, "cs": "cs", "dz": 
               "á": "aa", "é": "ee", "í": "ii", "ó": "oo", "ö": "oe", "ő": "ooe", "ú": "uu", "ü": "ue", "ű": "uue"}
 DIGRAPHS = ("dzs", "cs", "dz", "gy", "ly", "ny", "sz", "ty", "zs")
 VOWELS = set("aáeéiíoóöőuúüű")
+
+
+MAX_SAID = 5
+
+
+def say_words(beats, worlds, audio):
+    """Link the lesson to the Szavak sections: after a word from a section is found, given, counted, stroked, written
+    or first shown, a short step asks her to say it ("Mondd velem! Alma."), using the Szavak tab's own recording."""
+    def ok(w):
+        return isinstance(w, str) and worlds.get(w) and "w_" + w in audio
+
+    def used(b):  # words the child acts on in this beat
+        t, st = b["t"], b.get("step") or {}
+        if t in ("find", "drag"):
+            return [b.get("answer")]
+        if t == "count":
+            return [b.get("item")]
+        if t == "seek":
+            return list(b.get("order", []))
+        if t == "pet":
+            return [b.get("who")]
+        return st.get("words", []) + [st.get("word")]
+
+    def shown(b):  # words only pictured in this beat
+        out = [c.get("id") for c in b.get("cast", []) if isinstance(c, dict)] + [p.get("id") for p in b.get("props", []) if isinstance(p, dict)]
+        out += [x for k in ("among", "items") for x in b.get(k, []) if isinstance(x, str)]
+        return [w for w in out if w not in ("emma", "cica", "kutya", "maci", "papa", "mama")]  # the family is not vocabulary to drill
+
+    already = {b["clip"][2:] for b in beats if b["t"] in ("repeat", "ask") and str(b.get("clip", "")).startswith("w_")}
+    cands = []  # (rank, beat index, word); lower rank is chosen first
+    for rank, get in ((0, used), (2, shown)):
+        for i, b in enumerate(beats[:-1]):
+            for w in get(b):
+                if ok(w) and w not in already:
+                    cands.append((rank + (beats[i + 1]["t"] == "repeat"), i, w))
+    target = max(3, min(MAX_SAID, len({w for r, i, w in cands if r < 2})))
+    after = {}  # beat index -> word; one word per moment, each word once
+    for r, i, w in sorted(cands):
+        if len(after) < target and i not in after and w not in after.values():
+            after[i] = w
+    out = []
+    for i, b in enumerate(beats):
+        out.append(b)
+        if i in after:
+            w = after[i]
+            out.append({"t": "repeat", "lines": ["mondd", "w_" + w], "clip": "w_" + w})
+    said = [b["clip"][2:] for b in out if b["t"] == "repeat" and str(b.get("clip", "")).startswith("w_") and worlds.get(b["clip"][2:])]
+    return out, said
 
 
 def graphemes(w):
