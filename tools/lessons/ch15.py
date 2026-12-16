@@ -157,37 +157,39 @@ LESSONS = [
 ]},
 
 # 5 ------------------------------------------------------------------ Az ovikertben: tele a kert levéllel
-# Goal: Emma wants to play in the sandbox, but the wind filled the garden with leaves; she helps the gardener
-# clear it (the birds come back into view too), and gets the spade to build her sandcastle.
+# Goal: Emma wants to play in the sandbox, but the wind filled it with leaves and the spade is gone; she helps the
+# gardener clear the leaves, finds the spade with his telescope, labels the tools and builds her sandcastle.
 {"id": "ch15_kert", "beats": [
     {"t": "say", "place": "park", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.72}],
      "lines": ["st15_kimegyunk", E("Homokozni szeretnék!")]},
     {"t": "say", "place": "garden", "props": [], "cast": [{"id": "kertesz", "x": 0.3, "sz": 0.62}, {"id": "emma", "x": 0.75}],
      "lines": ["Jaj! A szél telefújta a kertet levelekkel.", "A homokozó is tele van levéllel.", "A kertész bácsi egyedül van."]},
     {"t": "ask", "lines": [{"k": "st15_kertesz_bacsi", "who": "kertesz"}], "clip": "Igen, segítek!"},
-    {"t": "say", "place": "garden", "props": [], "cast": four("aso", "gereblye", "lapat", "metszoollo"),
-     "lines": ["A bácsi kinyitja a szerszámos ládát.", "Van benne ásó, gereblye, lapát és metszőolló."]},
+    {"t": "say", "place": "garden", "props": [], "cast": three("aso", "gereblye", "metszoollo"),
+     "lines": ["A bácsi kinyitja a szerszámos ládát.", "Van benne ásó, gereblye és metszőolló. De hol a lapát?"]},
     {"t": "find", "place": "garden", "props": [], "cast": three("gereblye", "aso", "metszoollo"),
      "prompt": "st15_mivel_gyujtjuk_levelet", "answer": "gereblye", "among": ["aso", "metszoollo"], "reply": ["st15_gereblye_level"]},
     rep("A gereblyével szedjük össze."),
     {"t": "home", "place": "garden", "cast": [{"id": "emma", "x": 0.86, "sz": 0.62}], "props": [{"id": "kosar", "x": 0.45, "y": 0.6, "s": 0.34}],
      "lines": ["Kész a kupac. Tedd a kosárba, amit a szél lefújt!"], "items": ["makk", "toboz", "falevel"], "ask": True, "target": "kosar"},
     ask("Mi van a kosárban?", "Falevél, makk és toboz."),
-    {"t": "say", "place": "garden", "props": [], "cast": [{"id": "kertesz", "x": 0.3, "sz": 0.62}, {"id": "emma", "x": 0.75, "act": "happy"}],
-     "lines": [KE("Köszönöm, Emma! Tiszta a kert."), KE("Most már lenyírhatom a füvet.")]},
-    {"t": "say", "place": "garden", "props": [{"id": "funyirogep", "x": 0.6, "y": 0.6, "s": 0.34}], "cast": [{"id": "emma", "x": 0.2, "act": "surprised"}],
-     "lines": ["st15_funyiro_zug", "A madarak megijedtek, és elrepültek. Hol vannak?"]},
+    {"t": "say", "place": "garden", "props": [], "cast": [{"id": "kertesz", "x": 0.3, "sz": 0.62}, {"id": "emma", "x": 0.75, "act": "sad"}],
+     "lines": [KE("Köszönöm, Emma! Tiszta a kert."), E("De lapát nélkül nem tudok homokozni!")]},
     {"t": "pet", "place": "garden", "props": [], "cast": [{"id": "kertesz", "x": 0.2, "sz": 0.62}, {"id": "tavcso", "x": 0.6, "sz": 0.56}],
-     "lines": [KE("Ne félj, nem mentek messzire. Itt a távcsövem!")], "prompt": "st15_tavcsovel", "who": "tavcso", "times": 1,
+     "lines": [KE("Keressük meg! Itt a távcsövem.")], "prompt": "st15_tavcsovel", "who": "tavcso", "times": 1,
      "reply": ["Emma belenéz a távcsőbe."]},
     {"t": "say", "place": "garden", "props": [], "cast": [{"id": "madar", "x": 0.6, "dy": -0.3, "sz": 0.4}, {"id": "emma", "x": 0.22, "act": "happy"}],
      "lines": ["st15_madar_a_fan"]},
-    ask("Hol ül a madár?", "A madár a fán ül."),
     rep("st15_madar_a_fan"),
+    {"t": "say", "place": "garden", "props": [{"id": "lapat", "x": 0.6, "y": 0.6, "s": 0.26}], "cast": [{"id": "emma", "x": 0.25, "act": "happy"}],
+     "lines": ["A madár lenéz. A fa alatt ott a lapát!"]},
+    ask("Hol van a lapát?", "A lapát a fa alatt van."),
     {"t": "say", "place": "garden", "props": [], "cast": [{"id": "kertesz", "x": 0.3, "sz": 0.62}, {"id": "emma", "x": 0.75, "act": "happy"}],
      "lines": [KE("Jelöljük meg a szerszámokat, hogy mindig meglegyenek!")]},
     {"t": "step", "lines": ["Erre írd rá: ásó!"], "step": {"t": "trace", "word": "aso"}},
     {"t": "step", "lines": ["Erre pedig rakd ki: lapát!"], "step": {"t": "spell", "words": ["lapat"], "n": 1}},
+    {"t": "say", "place": "garden", "props": [{"id": "funyirogep", "x": 0.6, "y": 0.6, "s": 0.34}], "cast": [{"id": "kertesz", "x": 0.25, "sz": 0.62}],
+     "lines": [KE("Most már lenyírhatom a füvet."), "st15_funyiro_zug"]},
     {"t": "say", "place": "beach", "props": [{"id": "lapat", "x": 0.6, "y": 0.6, "s": 0.26}], "cast": [{"id": "emma", "x": 0.25, "act": "happy"}],
      "lines": ["A lapátot Emma kölcsönkapja.", "A homokozó is tiszta már.", "st15_homokozunk"]},
     rep("Emma homokvárat épít."),
@@ -228,16 +230,17 @@ LESSONS = [
 ]},
 
 # 7 ------------------------------------------------------------------ Délután: Emma is tanulni akar
-# Goal: Emma dreams she can read and write; at home she learns with her big sister, writes her name, and picks
-# the bedtime book herself.
+# Goal: Emma wants to read and write like her big sister: she dreams it at nap time, hurries home to her,
+# learns with her, writes her name, and at bedtime shows papa what she can do.
 {"id": "ch15_delutan", "beats": [
     {"t": "say", "place": "bedroom", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "sleep"}, {"id": "kislany", "x": 0.72, "sz": 0.55, "act": "sleep"}],
-     "lines": ["st15_csendes_piheno", "st15_alszik_almodik", "Azt álmodja, hogy már tud írni és olvasni."]},
-    {"t": "say", "place": "classroom", "props": [], "cast": [{"id": "ovono", "x": 0.5, "sz": 0.62}],
-     "lines": ["st15_ovono_porszivoz", "Zúg a porszívó. Emma felébred."]},
-    ask("Mit csinál az óvónő?", "Az óvónő porszívózik."),
+     "lines": ["st15_csendes_piheno", "st15_alszik_almodik", "Azt álmodja, hogy már tud írni és olvasni.", "Éppen úgy, mint a nővére."]},
+    {"t": "say", "place": "classroom", "props": [], "cast": [{"id": "ovono", "x": 0.3, "sz": 0.62}, {"id": "emma", "x": 0.75, "act": "sad"}],
+     "lines": ["st15_ovono_porszivoz", "Zúg a porszívó. Emma felébred.", E("Jaj! Álmomban tudtam olvasni.")]},
+    ask(O("Mit szeretnél, Emma?"), "Olvasni szeretnék."),
+    {"t": "say", "lines": [O("A nővéred már iskolás. Kérd meg, tanítson!")]},
     {"t": "say", "place": "gate", "props": [], "cast": [{"id": "mama", "x": 0.3}, {"id": "emma", "x": 0.72, "act": "happy"}],
-     "lines": [{"k": "st15_mama_jon", "who": "mama"}, "st15_felveszi_kabatot"]},
+     "lines": [{"k": "st15_mama_jon", "who": "mama"}, "st15_felveszi_kabatot", E("Siessünk, mama! A nővéremmel akarok tanulni.")]},
     rep("Megyünk haza!"),
     {"t": "say", "place": "desk", "props": [], "cast": [{"id": "nover", "x": 0.3, "sz": 0.6}, {"id": "emma", "x": 0.75}], "lines": ["st15_nover_tanul"]},
     {"t": "say", "place": "desk", "props": [], "cast": three("tankonyv", "fuzet", "toll"),
@@ -252,7 +255,7 @@ LESSONS = [
     ask("Mit ír Emma a füzetbe?", "Emma a nevét írja."),
     {"t": "say", "place": "bedroom", "night": True, "props": [{"id": "mesekonyv", "x": 0.6, "y": 0.55, "s": 0.26}],
      "cast": [{"id": "emma", "x": 0.25, "act": "happy"}, {"id": "papa", "x": 0.85, "sz": 0.8}],
-     "lines": ["st15_papa_mesel", P("Mit olvassunk ma este?")]},
+     "lines": ["st15_papa_mesel", E("Papa, ma leírtam a nevemet!"), P("Mit olvassunk ma este?")]},
     {"t": "step", "lines": ["Emma megmutatja, mit kér. Rakd ki: könyv!"], "step": {"t": "spell", "words": ["konyv"], "n": 1}},
     ask("Ki olvas mesét?", "Papa olvas mesét."),
     {"t": "say", "place": "bedroom", "night": True, "props": [], "cast": [{"id": "emma", "x": 0.25, "act": "sleep"}, {"id": "papa", "x": 0.85, "sz": 0.8}],
