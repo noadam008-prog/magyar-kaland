@@ -23,16 +23,15 @@ def three(a, b, c):
 
 LESSONS = [
 # 1 ------------------------------------------------------------------ A királyi zenekar: hol a vonó?
+# Goal: tonight is the ball and the orchestra must be ready; the cat runs off with the violin bow, Emma gets it
+# back, and the cat gets the free harp so everyone can play.
 {"id": "ch14_zenekar", "beats": [
     {"t": "say", "place": "throne", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "papa", "x": 0.72}],
      "lines": [{"k": "st14_bal_lesz", "who": "papa"}, P("Írjuk ki a bálterem ajtajára!")]},
     {"t": "step", "lines": ["Írd ki az ajtóra: bál!"], "step": {"t": "trace", "word": "bal"}},
     rep("Ma este bál lesz!"),
-    {"t": "meet", "place": "ballroom", "props": [],
-     "cast": [{"id": "hegedu", "x": 0.125, "sz": 0.56}, {"id": "zongora", "x": 0.375, "sz": 0.56}, {"id": "harfa", "x": 0.625, "sz": 0.56}, {"id": "gitar", "x": 0.875, "sz": 0.56}],
-     "lines": ["st14_zenekar_gyakorol", "Milyen hangszereken játszanak?"], "prompt": "st_erintsd_meg", "who": ["hegedu", "zongora", "harfa", "gitar"]},
-    {"t": "find", "place": "ballroom", "props": [], "cast": three("gitar", "zongora", "harfa"),
-     "prompt": "st14_melyik_sok_hur", "answer": "harfa", "among": ["gitar", "zongora"], "reply": ["st14_harfa_angyal"]},
+    {"t": "say", "place": "ballroom", "props": [], "cast": three("hegedu", "zongora", "gitar"),
+     "lines": ["st14_zenekar_gyakorol", "Szól a hegedű, a zongora és a gitár.", "A hárfán még senki sem játszik."]},
     {"t": "say", "place": "ballroom", "props": [], "cast": [{"id": "hegedu", "x": 0.3, "sz": 0.56}, {"id": "cica", "x": 0.75, "act": "run"}],
      "lines": ["st14_hegedus", "Jaj! A cica elkapta a vonót, és elszaladt!"]},
     ask("Mit vitt el a cica?", "A cica elvitte a vonót."),
@@ -47,20 +46,25 @@ LESSONS = [
     {"t": "say", "place": "ballroom", "props": [], "cast": [{"id": "emma", "x": 0.3}, {"id": "cica", "x": 0.7, "act": "sad"}],
      "lines": [C("Bocsánat! Én is zenélni akarok!"), E("Semmi baj, cica! Kapsz egy kottát.")]},
     {"t": "step", "lines": ["Mi áll a cica kottáján? Rakd ki: zene!"], "step": {"t": "spell", "words": ["zene"], "n": 1}},
-    {"t": "say", "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.7, "act": "happy"}],
-     "lines": ["Szól a zene. A cica is énekel: miau, miau!"]},
+    {"t": "find", "place": "ballroom", "props": [], "cast": three("gitar", "zongora", "harfa"),
+     "lines": ["Van még egy szabad hangszer. Nagyon sok húrja van."],
+     "prompt": "st14_melyik_sok_hur", "answer": "harfa", "among": ["gitar", "zongora"], "reply": ["st14_harfa_angyal", "A cica pengeti a hárfát."]},
+    {"t": "say", "place": "ballroom", "props": [], "cast": [{"id": "emma", "x": 0.2, "act": "happy"}, {"id": "cica", "x": 0.5, "act": "happy"}, {"id": "papa", "x": 0.8, "act": "happy"}],
+     "lines": ["Szól a zene. A cica is énekel: miau, miau!", P("Kész a zenekar! Kezdődhet a bál.")]},
     rep("Szól a zene!"),
     {"t": "reward", "lines": ["st14_kaptal_hangjegy"]},
 ]},
 
 # 2 ------------------------------------------------------------------ Trombita és dob: papa nem hallja a zenét
+# Goal: papa cannot hear the music; Emma gets the loud instruments out so he hears it and joins in, then finds a
+# quiet one for the cat so everybody can play together.
 {"id": "ch14_dob", "beats": [
     {"t": "say", "place": "ballroom", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "dance"}, {"id": "papa", "x": 0.72}],
      "lines": [P("Ez a zene túl halk! Nem hallom."), "st14_hangosabb"]},
     {"t": "say", "lines": ["A hangszerek a ládában vannak.", "De jaj! Összekeveredtek a játék autókkal. Válogasd szét!"]},
     {"t": "sort", "bins": [{"world": "zene", "icon": "dob", "items": ["trombita", "dob", "furulya"]}, {"world": "jarmu", "icon": "auto", "items": ["bicikli", "mentoauto", "auto"]}]},
-    {"t": "meet", "place": "ballroom", "props": [], "cast": three("trombita", "dob", "cintanyer"),
-     "lines": ["Mi volt a ládában?", "st14_hangos_hangszerek"], "prompt": "st_erintsd_meg", "who": ["trombita", "dob", "cintanyer"]},
+    {"t": "say", "place": "ballroom", "props": [], "cast": three("trombita", "dob", "cintanyer"),
+     "lines": ["A ládában trombita, dob és cintányér volt.", "st14_hangos_hangszerek"]},
     {"t": "step", "lines": ["Az egyik Emmáé lesz. Írd rá a nevét: dob!"], "step": {"t": "trace", "word": "dob"}},
     {"t": "find", "place": "ballroom", "props": [], "cast": three("dob", "furulya", "trombita"),
      "prompt": "st14_mi_szol_bumm", "answer": "dob", "among": ["furulya", "trombita"], "reply": ["st14_dob_bumm"]},
@@ -77,8 +81,8 @@ LESSONS = [
      "lines": ["Mama is beáll a zenekarba."], "prompt": "st14_mi_szol_csing", "answer": "cintanyer", "among": ["sip", "fuvola"], "reply": ["st14_cintanyer_csing"]},
     {"t": "say", "place": "ballroom", "props": [], "cast": [{"id": "emma", "x": 0.3}, {"id": "cica", "x": 0.7, "act": "scared"}],
      "lines": [C("Jaj, ez nagyon hangos! Én a halk zenét szeretem.")]},
-    {"t": "meet", "place": "ballroom", "props": [], "cast": three("furulya", "fuvola", "sip"),
-     "lines": ["st14_halk_hangszerek", "Melyiket kapja a cica?"], "prompt": "st_erintsd_meg", "who": ["furulya", "fuvola", "sip"]},
+    {"t": "say", "place": "ballroom", "props": [], "cast": three("furulya", "fuvola", "sip"),
+     "lines": ["Emma halk hangszert keres a cicának.", "Itt a furulya, a fuvola és a síp.", "st14_halk_hangszerek"]},
     {"t": "step", "lines": ["A cica a sípot kéri. Rakd ki a nevét: síp!"], "step": {"t": "spell", "words": ["sip"], "n": 1}},
     ask("Melyik hangos: a dob vagy a síp?", "A dob hangos."),
     {"t": "say", "place": "ballroom_c", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "dance"}, {"id": "papa", "x": 0.7, "act": "dance"}],
@@ -88,6 +92,7 @@ LESSONS = [
 ]},
 
 # 3 ------------------------------------------------------------------ Jön a sárkány: elvitte a koronát
+# Goal: the dragon stole the princess's crown; Emma and the prince follow it to its cave and find out who has it.
 {"id": "ch14_sarkany", "beats": [
     {"t": "say", "place": "ballroom_c", "props": [{"id": "korona", "x": 0.5, "y": 0.45, "s": 0.24}], "cast": [{"id": "emma", "x": 0.2, "act": "happy"}],
      "lines": ["st14_a_korona_ragyog"]},
@@ -104,8 +109,8 @@ LESSONS = [
     rep("st14_kiralyfi_segit"),
     {"t": "say", "lines": [KF("Van egy képem a koronáról."), KF("Jaj, elszakadt! Rakd össze, hogy megismerjük!")]},
     {"t": "puzzle", "pic": "pz_ch14_sarkany", "name": "korona"},
-    {"t": "meet", "place": "gate", "props": [], "cast": [{"id": "hinto", "x": 0.25, "sz": 0.56}, {"id": "unikornis", "x": 0.75, "sz": 0.56}],
-     "lines": ["Messze van a sárkány. Mivel megyünk utána?"], "prompt": "st_erintsd_meg", "who": ["hinto", "unikornis"],
+    {"t": "pet", "place": "gate", "props": [], "cast": [{"id": "hinto", "x": 0.25, "sz": 0.56}, {"id": "unikornis", "x": 0.72, "sz": 0.56}],
+     "lines": ["Messze van a sárkány. De a kapuban vár a hintó."], "prompt": "Simogasd meg az unikornist, hogy elinduljon!", "who": "unikornis", "times": 2,
      "reply": ["Az unikornis húzza a hintót. Gyerünk!"]},
     ask("Mivel megy Emma a sárkány után?", "Emma hintóval megy."),
     {"t": "say", "place": "cave", "props": [], "cast": [{"id": "emma", "x": 0.25, "act": "scared"}, {"id": "faklya", "x": 0.7, "sz": 0.5}],
@@ -114,7 +119,7 @@ LESSONS = [
     {"t": "say", "place": "cave", "props": [], "cast": [{"id": "hetfeju_sarkany", "x": 0.55, "sz": 0.8}, {"id": "emma", "x": 0.15, "act": "scared"}],
      "lines": ["Bent valaki morog.", "st14_het_feje"]},
     {"t": "find", "place": "cave", "props": [], "cast": three("sarkany", "hetfeju_sarkany", "unikornis"),
-     "prompt": "st14_kinek_het_feje", "answer": "hetfeju_sarkany", "among": ["sarkany", "unikornis"], "reply": ["st14_het_fej_szamold"]},
+     "lines": ["A királyfi nem látja a sötétben. Mutasd meg neki!"], "prompt": "st14_kinek_het_feje", "answer": "hetfeju_sarkany", "among": ["sarkany", "unikornis"], "reply": ["st14_het_fej_szamold"]},
     ask("Hány feje van a sárkánynak?", "Hét feje van."),
     {"t": "say", "place": "cave", "props": [], "cast": [{"id": "hetfeju_sarkany", "x": 0.6, "sz": 0.8}, {"id": "emma", "x": 0.15, "act": "scared"}],
      "lines": ["st14_morog", E("Nála van a korona! De én nem félek.")]},
@@ -123,12 +128,14 @@ LESSONS = [
 ]},
 
 # 4 ------------------------------------------------------------------ Altatódal a sárkánynak
+# Goal: get the crown back from the big dragon; Emma calls for help, lulls it to sleep with the flute, takes the
+# crown, and invites the lonely dragon to the ball.
 {"id": "ch14_altato", "beats": [
     {"t": "say", "place": "cave", "props": [], "cast": [{"id": "emma", "x": 0.3}, {"id": "kiralyfi", "x": 0.7, "sz": 0.6}],
-     "lines": ["A sárkány nem adja vissza a koronát.", "st14_mit_csinaljunk"]},
-    {"t": "meet", "place": "cave", "props": [], "cast": three("tunder", "varazslo", "dzsinn"),
-     "lines": ["st14_segitok_jonnek", "Kik ők?"], "prompt": "st_erintsd_meg", "who": ["tunder", "varazslo", "dzsinn"]},
-    rep("st14_segitok_jonnek"),
+     "lines": ["A sárkány nem adja vissza a koronát.", "st14_mit_csinaljunk", E("Hívjunk segítséget!")]},
+    rep("Segítség!"),
+    {"t": "say", "place": "cave", "props": [], "cast": three("tunder", "varazslo", "dzsinn"),
+     "lines": ["st14_segitok_jonnek", "Itt a tündér, a varázsló és a dzsinn."]},
     {"t": "say", "place": "cave", "props": [], "cast": [{"id": "tunder", "x": 0.5, "sz": 0.6}], "lines": [{"k": "st14_tunder_tanacs", "who": "tunder"}]},
     ask("Milyen a sárkány?", "A sárkány fáradt."),
     {"t": "drag", "place": "cave", "props": [], "cast": [{"id": "emma", "x": 0.75}], "lines": [],
@@ -153,6 +160,8 @@ LESSONS = [
 ]},
 
 # 5 ------------------------------------------------------------------ A sárkány a bálban: nem tud táncolni
+# Goal: the dragon came to the ball but dares not come in and cannot dance; with a name card and the wizard's
+# magic he learns, and at the end everybody dances (the one meet: each tap makes a guest dance).
 {"id": "ch14_bal", "beats": [
     {"t": "say", "place": "ballroom_c", "props": [{"id": "korona", "x": 0.7, "y": 0.45, "s": 0.22}], "cast": [{"id": "kiralylany", "x": 0.3, "sz": 0.6}],
      "lines": ["st14_visszakapta"]},
@@ -184,12 +193,13 @@ LESSONS = [
 ]},
 
 # 6 ------------------------------------------------------------------ Bábszínház: játsszuk el a mesét
+# Goal: Emma tells mama about the dragon, and they play the whole tale as a puppet show for papa and grandpa.
 {"id": "ch14_babszinhaz", "beats": [
     {"t": "say", "place": "playroom", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "mama", "x": 0.72}],
      "lines": [E("Mama, tegnap a sárkánnyal táncoltam!"), {"k": "st14_jatsszuk_el", "who": "mama"}]},
-    {"t": "meet", "place": "playroom", "props": [],
+    {"t": "say", "place": "playroom", "props": [],
      "cast": [{"id": "bab_2", "x": 0.125, "sz": 0.56}, {"id": "zsinor", "x": 0.375, "sz": 0.56}, {"id": "csako", "x": 0.625, "sz": 0.56}, {"id": "gyuszu", "x": 0.875, "sz": 0.56}],
-     "lines": ["st14_babokat_csinalunk", "Mi kell hozzá?"], "prompt": "st_erintsd_meg", "who": ["bab_2", "zsinor", "csako", "gyuszu"]},
+     "lines": ["Mama hoz bábot, zsinórt, csákót és gyűszűt.", "st14_babokat_csinalunk"]},
     rep("st14_babokat_csinalunk"),
     {"t": "say", "place": "playroom", "props": [], "cast": [{"id": "varazslo", "x": 0.3, "sz": 0.56}, {"id": "sarkany", "x": 0.72, "sz": 0.56}],
      "lines": ["Kész a varázsló báb és a sárkány báb!", "st14_varazslo_pipa"]},
