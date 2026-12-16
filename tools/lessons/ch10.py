@@ -258,7 +258,7 @@ LESSONS = [
     {"t": "step", "lines": [E("Beleírom a nevemet, hogy többé ne vesszen el."), "Írd bele: Emma!"], "step": {"t": "trace", "word": "emma"}},
     {"t": "step", "lines": ["Emma köszönő lapot ír a segítőinek.", "Rakd ki: zsiráf!"], "step": {"t": "spell", "words": ["zsiraf"], "n": 1}},
     {"t": "step", "lines": ["A tevének is ír egyet. Írd le: teve!"], "step": {"t": "trace", "word": "teve"}},
-    rep("Köszönöm, állatok!"),
+    rep("Köszönöm szépen, állatok!"),
     {"t": "reward", "lines": ["st10_kaptal_cirkuszi_kalap"]},
 ]},
 ]
