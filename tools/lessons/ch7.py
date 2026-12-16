@@ -25,6 +25,7 @@ def cards(*ids):
 
 LESSONS = [
 # 1 ------------------------------------------------------------------ Szia, maci!
+# Goal: the bell rings – maci has come to visit. Welcome him, play with him, and see him off with a letter.
 {"id": "ch7_koszones", "beats": [
     {"t": "tap", "place": "gate", "cast": [{"id": "emma", "x": 0.25}], "props": [{"id": "csengo", "x": 0.7, "y": 0.5, "s": 0.26}],
      "lines": ["st7_valaki_csenget"], "prompt": "st7_nyisd_ki", "target": "csengo", "reply": ["st7_itt_a_maci"]},
@@ -39,14 +40,13 @@ LESSONS = [
      "spots": [{"e": "🛋️", "x": 0.22, "y": 0.7, "s": 0.3}, {"e": "🪴", "x": 0.78, "y": 0.68, "s": 0.26, "hide": "cica"},
                {"e": "🧺", "x": 0.5, "y": 0.74, "s": 0.24}], "order": ["cica"], "say": {"cica": "st_miau"}},
     ask("Hol volt a cica?", "A virág mögött.", cast=[{"id": "emma", "x": 0.2, "act": "happy"}, {"id": "maci", "x": 0.5, "act": "happy"}, {"id": "cica", "x": 0.8}]),
-    {"t": "step", "lines": [E("Megvagy, cica!"), "Most a maci bújik el. Írjuk fel a táblára, ki jön: maci!"], "step": {"t": "trace", "word": "maci"}},
+    {"t": "step", "lines": [E("Megvagy, cica!"), "A maci tapsol. Írjuk fel a táblára, kivel játszunk: maci!"], "step": {"t": "trace", "word": "maci"}},
     {"t": "say", "place": "gate", "cast": [{"id": "emma", "x": 0.3}, {"id": "maci", "x": 0.7}], "props": [{"id": "level", "x": 0.5, "y": 0.3, "s": 0.22}],
      "lines": ["st7_maci_hazamegy", E("Várj, maci! Írok neked egy levelet.")]},
     {"t": "step", "lines": ["Emma aláírja a levelet. Rakd ki: Emma!"], "step": {"t": "spell", "words": ["emma"], "n": 1}},
     {"t": "drag", "props": [], "lines": ["Kész a levél."], "prompt": "Add oda a macinak!", "items": ["level"], "answer": "level", "to": "maci",
      "then": {"cast": {"maci": {"act": "happy"}}}, "reply": [Mc("Köszönöm szépen, Emma!")]},
-    {"t": "meet", "place": "gate", "props": [], "cast": cards("viszlat", "viszontlatasra", "jo_estet"),
-     "lines": ["A maci indul haza. Mit mondunk ilyenkor?"], "prompt": "st_erintsd_meg", "who": ["viszlat", "viszontlatasra", "jo_estet"]},
+    {"t": "say", "lines": ["A maci indul haza.", Mc("Viszontlátásra, Emma! Jó estét!")]},
     {"t": "meet", "place": "gate", "props": [], "cast": [{"id": "emma", "x": 0.3}, {"id": "maci", "x": 0.7}],
      "lines": [E("st7_viszlat_maci")], "prompt": "st7_integess", "who": ["maci"], "act": "wave"},
     rep("st7_viszlat_maci"),
@@ -54,6 +54,7 @@ LESSONS = [
 ]},
 
 # 2 ------------------------------------------------------------------ Kérem szépen, köszönöm
+# Goal: a tea party in the garden – every guest asks nicely and gets served, and the spilled tea is put right.
 {"id": "ch7_udvarias", "beats": [
     {"t": "say", "place": "garden", "props": [], "cast": [{"id": "emma", "x": 0.2}, {"id": "maci", "x": 0.5}, {"id": "cica", "x": 0.8}],
      "lines": ["st7_teadelutan", E("Kiírom a táblára, mit iszunk!")]},
@@ -84,6 +85,7 @@ LESSONS = [
 ]},
 
 # 3 ------------------------------------------------------------------ Vidám vagy szomorú?
+# Goal: everybody is cheerful except papa, whose picture tore – mend it so that everyone is cheerful again.
 {"id": "ch7_erzesek", "beats": [
     {"t": "say", "place": "hall", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.7, "act": "happy"}],
      "lines": ["Emma ma vidám. A cica is vidám."]},
@@ -117,6 +119,7 @@ LESSONS = [
 ]},
 
 # 4 ------------------------------------------------------------------ Mi a baj?
+# Goal: the cat is crying – find out what is wrong each time and help, until nobody has a problem.
 {"id": "ch7_mi_a_baj", "beats": [
     {"t": "tap", "place": "kitchen", "props": [], "cast": [{"id": "emma", "x": 0.25}, {"id": "cica", "x": 0.72, "act": "sad"}],
      "lines": ["st7_cica_nyavog"], "prompt": "st_erintsd_cicat", "target": "cica", "reply": [C("st7_ehes_vagyok_cica")]},
@@ -146,9 +149,10 @@ LESSONS = [
 ]},
 
 # 5 ------------------------------------------------------------------ Kész az étel!
+# Goal: tonight is the New Year party, but first lunch – cook the soup, eat together, then take the bored cat to the party.
 {"id": "ch7_kesz_az_etel", "beats": [
     {"t": "say", "place": "kitchen", "cast": [{"id": "emma", "x": 0.25}, {"id": "mama", "x": 0.75}], "props": [{"id": "so", "x": 0.5, "y": 0.4, "s": 0.3}],
-     "lines": [M("Levest főzök. Kell bele egy kis só!"), "A polcon sok üveg van. Emma ráírja az egyikre: só."]},
+     "lines": [M("Este újévi buli lesz. De előbb ebédelünk!"), M("Levest főzök. Kell bele egy kis só!"), "A polcon sok üveg van. Emma ráírja az egyikre: só."]},
     {"t": "step", "lines": ["Így mama mindig megtalálja a sót."], "step": {"t": "letter", "l": "s", "word": "so"}},
     {"t": "say", "place": "dining", "props": [], "cast": [{"id": "emma", "x": 0.2}, {"id": "papa", "x": 0.5, "act": "wave"}, {"id": "mama", "x": 0.8}],
      "lines": ["Nyílik az ajtó.", P("st7_itthon_vagyok")]},
@@ -166,12 +170,14 @@ LESSONS = [
      "lines": ["Vége az ebédnek.", C("st7_unalmas"), E("Ne búsulj, cica! Este buli lesz.")]},
     {"t": "step", "lines": ["Emma meghívót ír a cicának. Most írd le: cica!"], "step": {"t": "trace", "word": "cica"}},
     {"t": "meet", "place": "ballroom_c", "props": [], "cast": [{"id": "emma", "x": 0.2}, {"id": "papa", "x": 0.45}, {"id": "mama", "x": 0.7}, {"id": "cica", "x": 0.9, "sz": 0.8}],
-     "lines": ["st7_ujevi_buli", "st7_boldog_uj_evet"], "prompt": "st_erintsd_meg", "who": ["emma", "papa", "mama", "cica"], "act": "dance"},
+     "lines": ["Este a cica viszi a meghívót a bálterembe.", "st7_ujevi_buli", E("Gyertek táncolni!")], "prompt": "Hívd táncolni őket!", "who": ["papa", "mama", "cica"], "act": "dance"},
+    {"t": "say", "lines": [P("st7_boldog_uj_evet")]},
     rep("st7_boldog_uj_evet"),
     {"t": "reward", "lines": ["st7_kaptal_narancs_ruha"]},
 ]},
 
 # 6 ------------------------------------------------------------------ A bátor cica
+# Goal: the dog chases the frightened cat – make the cat brave and the two of them friends.
 {"id": "ch7_bator", "beats": [
     {"t": "say", "place": "garden", "props": [], "cast": [{"id": "emma", "x": 0.15}, {"id": "cica", "x": 0.45, "act": "scared"}, {"id": "kutya", "x": 0.8, "act": "run"}],
      "lines": ["st7_kutya_kergeti"]},
@@ -200,6 +206,7 @@ LESSONS = [
 ]},
 
 # 7 ------------------------------------------------------------------ Szeretlek!
+# Goal: it is bedtime – finish the diary, say good night to mama and get the cat (and Emma) to sleep.
 {"id": "ch7_szeretlek", "beats": [
     {"t": "say", "place": "bedroom", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.3}, {"id": "mama", "x": 0.7}],
      "lines": ["Este van.", "st7_mama_kefeli"]},

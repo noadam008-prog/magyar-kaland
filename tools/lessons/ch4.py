@@ -22,7 +22,7 @@ WINTER3 = ["sapka", "sal", "kesztyu"]
 
 LESSONS = [
 # 1 ------------------------------------------------------------------ A királyi tanya
-# The gate was left open and the animals ran away: find them, take them home, label the stalls, shut the gate.
+# Goal: the gate was left open and the animals ran away; bring all four home and shut the gate.
 {"id": "tanya", "beats": [
     {"t": "tap", "place": "gate", "cast": [{"id": "emma", "x": 0.22}, {"id": "cica", "x": 0.8}], "props": [GATE],
      "lines": ["st_tanyara"], "prompt": "st_nyisd_kaput", "target": "gate"},
@@ -50,7 +50,7 @@ LESSONS = [
 ]},
 
 # 2 ------------------------------------------------------------------ A cica játékai
-# The cat made a mess (and dragged food in): label the toy box, sort, give Emma her ball, drum and dance.
+# Goal: the cat made a mess in the playroom; tidy it up so that they can play (ball, drum, dance).
 {"id": "jatek", "beats": [
     {"t": "say", "place": "playroom", "cast": [{"id": "emma", "x": 0.2, "act": "sad"}],
      "props": [{"id": "p1", "e": "⚽", "x": 0.5, "y": 0.7, "s": 0.1}, {"id": "p2", "e": "🧱", "x": 0.68, "y": 0.78, "s": 0.1}, {"id": "p3", "e": "🪀", "x": 0.85, "y": 0.66, "s": 0.09}, {"id": "p4", "e": "🥁", "x": 0.4, "y": 0.84, "s": 0.1}],
@@ -58,9 +58,8 @@ LESSONS = [
     {"t": "pet", "cast": [{"id": "emma", "x": 0.22}, {"id": "cica", "x": 0.7, "act": "sad"}], "props": [{"id": "p1", "e": "⚽", "x": 0.88, "y": 0.84, "s": 0.08}],
      "lines": [{"k": "st_en_voltam", "who": "cica"}, E("Nem baj, cica. Segítek!")], "prompt": "st_simogasd", "who": "cica", "times": 2, "then": {"cast": {"cica": {"act": "happy"}}}},
     ask("Ki csinálta a rendetlenséget?", "A cica csinálta."),
-    {"t": "meet", "place": "playroom", "props": [], "cast": [{"id": "labda", "x": 0.14, "sz": 0.6}, {"id": "baba", "x": 0.38, "sz": 0.6}, {"id": "kocka", "x": 0.62, "sz": 0.6}, {"id": "maci", "x": 0.86, "sz": 0.6}],
-     "lines": ["Mi van a földön?"], "prompt": "st_erintsd_meg", "who": ["labda", "baba", "kocka", "maci"],
-     "say": {"labda": "lnev_labda", "baba": "lnev_baba", "kocka": "lnev_kocka", "maci": "lnev_maci"}, "act": "happy"},
+    {"t": "say", "place": "playroom", "props": [], "cast": [{"id": "labda", "x": 0.14, "sz": 0.6}, {"id": "baba", "x": 0.38, "sz": 0.6}, {"id": "kocka", "x": 0.62, "sz": 0.6}, {"id": "maci", "x": 0.86, "sz": 0.6}],
+     "lines": ["Mi van a földön?", "Labda, baba, kocka és maci."]},
     rep("lnev_labda", place="playroom", cast=[{"id": "emma", "x": 0.18, "sz": 0.62, "act": "happy"}], props=[{"id": "labda", "x": 0.6, "y": 0.4, "s": 0.42}]),
     rep("st_rakjunk_rendet"),
     {"t": "step", "lines": ["A játékok a dobozba mennek. Írjunk rá címkét!", "Rakd ki: labda!"], "step": {"t": "spell", "words": ["labda"], "n": 1}},
@@ -80,16 +79,14 @@ LESSONS = [
 ]},
 
 # 3 ------------------------------------------------------------------ Utazás a tengerhez
-# A trip: name on the suitcase, choose the train, buy a ticket, look around at the sea, go home by bus.
+# Goal: the family wants to get to the sea (suitcase, ticket, the right train), see it, and get home again.
 {"id": "jarmu", "beats": [
     {"t": "tap", "place": "gate", "cast": [{"id": "papa", "x": 0.15}, {"id": "emma", "x": 0.38}, {"id": "mama", "x": 0.62}, {"id": "cica", "x": 0.85, "sz": 0.8}], "props": [{"id": "bag", "e": "🧳", "x": 0.5, "y": 0.3, "s": 0.2}],
-     "lines": ["st_tengerhez"], "prompt": "st_erintsd_borondot", "target": "bag", "then": {"cast": {"emma": {"act": "wave"}, "cica": {"act": "happy"}}}},
+     "lines": ["st_tengerhez", M("Emma, hozd a bőröndödet!")], "prompt": "st_erintsd_borondot", "target": "bag", "then": {"cast": {"emma": {"act": "wave"}, "cica": {"act": "happy"}}}},
     rep("st_tengerhez"),
     {"t": "step", "lines": [M("Kié ez a bőrönd? Írjuk rá a nevét!"), "Rakd ki: Emma!"], "step": {"t": "spell", "words": ["emma"], "n": 1}},
-    {"t": "meet", "place": "station", "props": [], "cast": [{"id": "auto", "x": 0.14, "sz": 0.6}, {"id": "busz", "x": 0.38, "sz": 0.6}, {"id": "bicikli", "x": 0.62, "sz": 0.6}, {"id": "vonat", "x": 0.86, "sz": 0.6}],
-     "lines": ["Itt az állomás. Mennyi jármű! Mi ez?"], "prompt": "st_erintsd_meg", "who": ["auto", "busz", "bicikli", "vonat"],
-     "say": {"auto": "lnev_auto", "busz": "lnev_busz", "bicikli": "lnev_bicikli", "vonat": "lnev_vonat"}, "act": "drive"},
-    rep("lnev_vonat"),
+    {"t": "say", "place": "station", "props": [], "cast": [{"id": "auto", "x": 0.14, "sz": 0.6}, {"id": "busz", "x": 0.38, "sz": 0.6}, {"id": "bicikli", "x": 0.62, "sz": 0.6}, {"id": "vonat", "x": 0.86, "sz": 0.6}],
+     "lines": ["Itt az állomás. Autó, busz, bicikli és vonat áll itt."]},
     {"t": "step", "lines": ["A tenger messze van. Vonatjegyet veszünk!", "Írjuk a jegyre. Rakd ki: vonat!"], "step": {"t": "spell", "words": ["vonat"], "n": 1}},
     {"t": "find", "place": "station", "cast": [{"id": "auto", "x": 0.18, "sz": 0.7}, {"id": "vonat", "x": 0.5, "sz": 0.7}, {"id": "busz", "x": 0.82, "sz": 0.7}],
      "lines": ["Megvan a jegy. Mire szállunk fel?"], "prompt": "lhol_vonat", "answer": "vonat", "among": ["auto", "busz"], "then": {"cast": {"vonat": {"act": "drive"}}}, "reply": ["st_tutu"]},
@@ -109,14 +106,13 @@ LESSONS = [
 ]},
 
 # 4 ------------------------------------------------------------------ Öltözz fel!
-# It snows and Emma is cold: she dresses piece by piece, warms the cat, then they build a snowman.
+# Goal: it snows and Emma and the cat are cold; dress them warmly so they can go out and build a snowman.
 {"id": "ruha", "beats": [
     {"t": "say", "place": "winter", "cast": [{"id": "emma", "x": 0.3, "act": "sad"}, {"id": "cica", "x": 0.7, "act": "sad"}], "props": [], "lines": ["w_esik_a_ho", {"k": "st_brr", "who": "emma"}]},
     rep("st_brr"),
     ask("Mi esik odakint?", "w_esik_a_ho"),
-    {"t": "meet", "place": "winter", "cast": [{"id": "sapka", "x": 0.14, "sz": 0.55}, {"id": "sal", "x": 0.38, "sz": 0.55}, {"id": "kesztyu", "x": 0.62, "sz": 0.55}, {"id": "kabat", "x": 0.86, "sz": 0.55}],
-     "lines": ["Öltözzünk fel melegen! Mi van a szekrényben?"], "prompt": "st_erintsd_meg", "who": ["sapka", "sal", "kesztyu", "kabat"],
-     "say": {"sapka": "lnev_sapka", "sal": "lnev_sal", "kesztyu": "lnev_kesztyu", "kabat": "lnev_kabat"}, "act": "happy"},
+    {"t": "say", "place": "winter", "cast": [{"id": "sapka", "x": 0.14, "sz": 0.55}, {"id": "sal", "x": 0.38, "sz": 0.55}, {"id": "kesztyu", "x": 0.62, "sz": 0.55}, {"id": "kabat", "x": 0.86, "sz": 0.55}],
+     "lines": ["Öltözzünk fel melegen! Mi van a szekrényben?", "Sapka, sál, kesztyű és kabát."]},
     {"t": "step", "lines": ["Kié a sapka? Írjuk bele a nevét. Rakd ki: Emma!"], "step": {"t": "spell", "words": ["emma"], "n": 1}},
     {"t": "drag", "place": "winter", "cast": [{"id": "emma", "x": 0.72, "act": "sad"}], "lines": ["ltopmit_ruha"], "prompt": "st_add_ra_sapka", "items": ["sapka", "cipo", "zokni"], "answer": "sapka", "to": "emma",
      "then": {"cast": {"emma": {"wear": ["sapka"], "act": "idle"}}}, "reply": ["ltop_sapka"]},
@@ -139,14 +135,14 @@ LESSONS = [
 ]},
 
 # 5 ------------------------------------------------------------------ A nagy bál
-# The guests arrive: place cards, a snack for papa, a balloon, the cat goes missing before the dance.
+# Goal: the dance of the great ball can only begin when everybody is there: greet and seat the guests, then find the cat.
 {"id": "nagy_kaland", "beats": [
-    {"t": "say", "place": "ballroom_c", "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.7, "act": "happy"}], "props": [], "lines": ["st_nagy_bal"]},
+    {"t": "say", "place": "ballroom_c", "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.7, "act": "happy"}], "props": [], "lines": ["st_nagy_bal", E("Ha mindenki itt lesz, kezdődik a tánc!")]},
     rep("st_nagy_bal"),
-    {"t": "meet", "lines": ["st_vendegek", "Ki jött el?"], "prompt": "st_erintsd_meg",
-     "cast": [{"id": "papa", "x": 0.1, "sz": 0.62}, {"id": "mama", "x": 0.27, "sz": 0.62}, {"id": "kutya", "x": 0.44, "sz": 0.62}, {"id": "maci", "x": 0.6, "sz": 0.62}, {"id": "lo", "x": 0.76, "sz": 0.62}, {"id": "kacsa", "x": 0.91, "sz": 0.62}],
-     "who": ["papa", "mama", "kutya", "maci", "lo", "kacsa"],
-     "say": {"papa": "lnev_papa", "mama": "lnev_mama", "kutya": "lnev_kutya", "maci": "lnev_maci", "lo": "st_hang_lo", "kacsa": "st_hang_kacsa"}, "act": "wave"},
+    {"t": "meet", "lines": ["st_vendegek", "Köszönj nekik! Mit felelnek?"], "prompt": "st_erintsd_meg",
+     "cast": [{"id": "kutya", "x": 0.2, "sz": 0.7}, {"id": "lo", "x": 0.5, "sz": 0.7}, {"id": "kacsa", "x": 0.8, "sz": 0.7}],
+     "who": ["kutya", "lo", "kacsa"],
+     "say": {"kutya": "Vau! Vau! Vau!", "lo": "st_hang_lo", "kacsa": "st_hang_kacsa"}, "act": "wave"},
     ask("Ki mondja: háp, háp?", "A kacsa mondja."),
     {"t": "step", "lines": ["Ki hova ül? Írjunk névkártyát az asztalra!", "Rakd ki: ló!"], "step": {"t": "spell", "words": ["lo"], "n": 1}},
     {"t": "step", "lines": ["A kacsa is kap kártyát. Írd le: kacsa!"], "step": {"t": "trace", "word": "kacsa"}},
@@ -163,9 +159,9 @@ LESSONS = [
      "order": ["cica"], "say": {"cica": "st_miau"}},
     ask("Hol volt a cica?", "A kanapé mögött volt.", cast=[{"id": "emma", "x": 0.3}, {"id": "cica", "x": 0.7, "act": "happy"}]),
     {"t": "step", "lines": ["Megvan a cica, jöhet a zene! A maci dobol.", "Írjuk a dobjára. Rakd ki: dob!"], "step": {"t": "spell", "words": ["dob"], "n": 1}},
-    {"t": "meet", "place": "ballroom_c", "props": [], "lines": ["st_tancoljunk"], "prompt": "st_erintsd_meg",
-     "cast": [{"id": "papa", "x": 0.12, "sz": 0.7}, {"id": "emma", "x": 0.38}, {"id": "cica", "x": 0.64, "sz": 0.85}, {"id": "mama", "x": 0.88, "sz": 0.7}],
-     "who": ["emma", "cica", "papa", "mama"], "act": "dance", "reply": ["st_mindenki_tancol"]},
+    {"t": "pet", "place": "ballroom_c", "props": [], "lines": ["st_tancoljunk", "Segíts a macinak dobolni!"], "prompt": "st_dobolj",
+     "cast": [{"id": "emma", "x": 0.12}, {"id": "cica", "x": 0.34, "sz": 0.85}, {"id": "dob", "x": 0.58, "sz": 0.7}, {"id": "maci", "x": 0.84, "sz": 0.8}],
+     "who": "dob", "times": 3, "then": {"cast": {"emma": {"act": "dance"}, "cica": {"act": "dance"}, "maci": {"act": "dance"}}}, "reply": ["st_mindenki_tancol"]},
     rep("st_mindenki_tancol"),
     {"t": "say", "night": True, "cast": [{"id": "emma", "x": 0.35, "act": "sleep"}, {"id": "cica", "x": 0.68, "sz": 0.8, "act": "sleep"}], "lines": ["st_vege_bal"]},
     rep("Jó éjt, cica!"),

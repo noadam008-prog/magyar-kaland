@@ -20,7 +20,7 @@ BASKET = {"id": "basket", "e": "🧺", "x": 0.6, "y": 0.62, "s": 0.3}
 
 LESSONS = [
 # 1 ------------------------------------------------------------------ A cica a piacon
-# Mama asks for apples; Emma writes a list, shops, the cat steals the apple, they bring it home.
+# Goal: mama has no apples left; Emma must bring one home from the market (the cat runs off with it on the way).
 {"id": "gyumolcs", "beats": [
     {"t": "say", "place": "hall", "cast": [{"id": "mama", "x": 0.22}, {"id": "emma", "x": 0.55}, {"id": "cica", "x": 0.82}], "props": [],
      "lines": [M("Emma, elfogyott az alma. Hozol a piacról?"), E("Hozok! Írjunk listát!")]},
@@ -29,10 +29,9 @@ LESSONS = [
     {"t": "tap", "place": "gate", "cast": [{"id": "emma", "x": 0.22}, {"id": "cica", "x": 0.8}], "props": [{"id": "gate", "x": 0.5, "y": 0.36, "s": 0.5}],
      "lines": ["st_piacra"], "prompt": "st_nyisd_kaput", "target": "gate"},
     rep("st_piacra"),
-    {"t": "meet", "place": "market", "props": [], "cast": [{"id": "alma", "x": 0.14, "sz": 0.62}, {"id": "banan", "x": 0.38, "sz": 0.62}, {"id": "korte", "x": 0.62, "sz": 0.62}, {"id": "eper", "x": 0.86, "sz": 0.62}],
-     "lines": ["Mennyi gyümölcs! Mi ez?"], "prompt": "st_erintsd_meg", "who": ["alma", "banan", "korte", "eper"],
-     "say": {"alma": "lnev_alma", "banan": "lnev_banan", "korte": "lnev_korte", "eper": "lnev_eper"}, "act": "happy"},
-    ask("Mit kér mama?", "Mama almát kér.", place="market", cast=[{"id": "emma", "x": 0.18, "sz": 0.62}], props=[{"id": "alma", "x": 0.6, "y": 0.4, "s": 0.42}]),
+    ask("Mit kér mama?", "Mama almát kér.", place="market", cast=[{"id": "emma", "x": 0.3}, {"id": "cica", "x": 0.72}], props=[]),
+    {"t": "find", "place": "market", "props": [], "cast": [{"id": "alma", "x": 0.14, "sz": 0.62}, {"id": "banan", "x": 0.38, "sz": 0.62}, {"id": "korte", "x": 0.62, "sz": 0.62}, {"id": "eper", "x": 0.86, "sz": 0.62}],
+     "lines": ["Mennyi gyümölcs van a piacon!"], "prompt": "Hol van az alma?", "answer": "alma", "among": ["banan", "korte", "eper"], "reply": ["lnev_alma"]},
     rep("lnev_alma"),
     {"t": "home", "place": "market", "cast": [{"id": "emma", "x": 0.15, "sz": 0.8}], "props": [BASKET],
      "lines": ["Megvesszük mindet!", "st_tedd_kosarba"], "items": ["alma", "eper", "banan", "korte"], "ask": True, "target": "basket"},
@@ -42,7 +41,7 @@ LESSONS = [
      "spots": [{"e": "⛱️", "x": 0.2, "y": 0.66, "s": 0.28}, {"e": "🧺", "x": 0.8, "y": 0.7, "s": 0.26, "hide": "cica"}, {"e": "📦", "x": 0.5, "y": 0.76, "s": 0.26, "hide": "kutya"}],
      "order": ["cica"], "say": {"cica": "st_miau", "kutya": "lnev_kutya"}},
     ask("Ki vitte el az almát?", "A cica vitte el.", place="market", cast=[{"id": "emma", "x": 0.3}, {"id": "cica", "x": 0.72}], props=[]),
-    {"t": "pet", "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.72}], "lines": ["st_megvan_rossz", C("Miau! Tessék, itt az alma.")],
+    {"t": "pet", "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.72}], "lines": ["st_megvan_rossz", C("Miau! Tessék, itt az alma."), E("Semmi baj, cica!")],
      "prompt": "st_simogasd", "who": "cica", "times": 2, "then": {"cast": {"cica": {"act": "happy"}}}},
     {"t": "say", "place": "hall", "cast": [{"id": "mama", "x": 0.22}, {"id": "emma", "x": 0.55, "act": "happy"}, {"id": "cica", "x": 0.82}],
      "props": [{"id": "alma", "x": 0.4, "y": 0.5, "s": 0.14}], "lines": [E("Mama, itt az alma!"), M("Köszönöm, Emma! De szép piros!")]},
@@ -52,7 +51,7 @@ LESSONS = [
 ]},
 
 # 2 ------------------------------------------------------------------ Hány alma?
-# Emma takes the orders for the table, writes them down, counts the food onto the plates.
+# Goal: lay the table so that everybody gets exactly what they ordered, then all can eat.
 {"id": "szamol", "beats": [
     {"t": "tap", "place": "dining", "cast": [{"id": "papa", "x": 0.18}, {"id": "mama", "x": 0.5}, {"id": "cica", "x": 0.82}], "props": [{"id": "table", "e": "🍽️", "x": 0.5, "y": 0.3, "s": 0.22}],
      "lines": ["st_teritsunk"], "prompt": "st_erintsd_asztalt", "target": "table"},
@@ -76,20 +75,18 @@ LESSONS = [
     {"t": "find", "place": "dining", "cast": [{"id": "papa", "x": 0.8}],
      "props": [{"id": "a1", "pic": "alma", "n": 1, "x": 0.2, "y": 0.24, "s": 0.24, "say": "lszam_1_alma"}, {"id": "a2", "pic": "alma", "n": 2, "x": 0.5, "y": 0.24, "s": 0.24}, {"id": "a3", "pic": "alma", "n": 3, "x": 0.3, "y": 0.52, "s": 0.24, "say": "lszam_3_alma"}],
      "lines": [P("Hol az én tányérom?")], "prompt": "ltghany_papa_alma", "answer": "a2", "then": {"props": []}, "reply": ["ltgn_papa_2_alma"]},
-    {"t": "meet", "place": "dining", "props": [], "cast": [{"id": "papa", "x": 0.18, "plate": 2, "plateItem": "alma"}, {"id": "mama", "x": 0.5, "plate": 3, "plateItem": "keksz"}, {"id": "cica", "x": 0.82, "plate": 1, "plateItem": "tojas"}],
-     "lines": ["Kész az asztal! Mindenki ehet."], "prompt": "st_erintsd_meg", "who": ["papa", "mama", "cica"],
-     "say": {"papa": "ltgn_papa_2_alma", "mama": "ltgn_mama_3_keksz", "cica": "ltg_cica_tojas"}, "act": "eat"},
+    {"t": "say", "place": "dining", "props": [], "cast": [{"id": "papa", "x": 0.18, "act": "eat", "plate": 2, "plateItem": "alma"}, {"id": "mama", "x": 0.5, "act": "eat", "plate": 3, "plateItem": "keksz"}, {"id": "cica", "x": 0.82, "act": "eat", "plate": 1, "plateItem": "tojas"}],
+     "lines": ["Kész az asztal! Mindenki ehet.", "ltgn_mama_3_keksz", "ltg_cica_tojas"]},
     rep("st_jo_etvagyat"),
     {"t": "reward", "lines": ["st_kaptal_masni"]},
 ]},
 
 # 3 ------------------------------------------------------------------ Királyi reggeli
-# Emma serves breakfast: she writes the menu, asks everybody what they want, then orders herself.
+# Goal: today Emma serves breakfast; everybody (and at last Emma herself) must get what they ask for.
 {"id": "eszik", "beats": [
     {"t": "say", "place": "kitchen", "cast": [{"id": "emma", "x": 0.5}], "props": [], "lines": ["st_itt_reggeli", E("Ma én adom a reggelit! Mi van itthon?")]},
-    {"t": "meet", "place": "kitchen", "cast": [{"id": "kenyer", "x": 0.14, "sz": 0.62}, {"id": "tej", "x": 0.38, "sz": 0.62}, {"id": "sajt", "x": 0.62, "sz": 0.62}, {"id": "tojas", "x": 0.86, "sz": 0.62}],
-     "prompt": "st_erintsd_meg", "who": ["kenyer", "tej", "sajt", "tojas"],
-     "say": {"kenyer": "lnev_kenyer", "tej": "lnev_tej", "sajt": "lnev_sajt", "tojas": "lnev_tojas"}, "act": "happy"},
+    {"t": "say", "place": "kitchen", "cast": [{"id": "kenyer", "x": 0.14, "sz": 0.62}, {"id": "tej", "x": 0.38, "sz": 0.62}, {"id": "sajt", "x": 0.62, "sz": 0.62}, {"id": "tojas", "x": 0.86, "sz": 0.62}],
+     "lines": ["Van kenyér, tej, sajt és tojás."]},
     rep("lnev_kenyer", place="kitchen", cast=[{"id": "emma", "x": 0.18, "sz": 0.62, "act": "happy"}], props=[{"id": "kenyer", "x": 0.6, "y": 0.4, "s": 0.42}]),
     {"t": "step", "lines": ["Írjuk fel a táblára, mi a reggeli. Rakd ki: kenyér!"], "step": {"t": "spell", "words": ["kenyer"], "n": 1}},
     {"t": "drag", "place": "hall", "cast": [{"id": "papa", "x": 0.75}], "props": [], "lines": ["Emma megkérdezi: Papa, mit kérsz?", {"k": "st_kenyeret_kerek", "who": "papa"}], "prompt": "st_vidd_oda",
@@ -108,13 +105,13 @@ LESSONS = [
      "items": ["tej", "tojas", "sajt"], "answer": "tojas", "to": "emma", "then": {"cast": {"emma": {"act": "eat", "plate": 1, "plateItem": "tojas"}}}, "reply": [E("Köszönöm! De finom!")]},
     rep("st_tojast_kerek"),
     {"t": "find", "place": "hall", "props": [], "cast": [{"id": "papa", "x": 0.2, "act": "eat", "plate": 1, "plateItem": "kenyer"}, {"id": "mama", "x": 0.5, "act": "eat", "plate": 1, "plateItem": "tojas"}, {"id": "cica", "x": 0.8, "act": "drink", "plate": 1, "plateItem": "tej"}],
-     "lines": ["Mindenki reggelizik."], "prompt": "ltgki_kenyer", "answer": "papa", "among": ["mama", "cica"], "reply": ["ltg_papa_kenyer"]},
+     "lines": ["Mindenki reggelizik.", "Maradt még egy kenyér!"], "prompt": "ltgki_kenyer", "answer": "papa", "among": ["mama", "cica"], "reply": ["ltg_papa_kenyer"]},
     rep("Köszönöm a reggelit!"),
     {"t": "reward", "lines": ["st_kaptal_kesztyu"]},
 ]},
 
 # 4 ------------------------------------------------------------------ Piknik a kertben
-# The wind blows the picnic away; they find the food, sort it from the dog's toys, feed the dog.
+# Goal: a picnic in the garden; the wind blows the food away, so they must get it back before anyone can eat.
 {"id": "uzsonna", "beats": [
     {"t": "tap", "place": "garden", "cast": [{"id": "emma", "x": 0.22}, {"id": "cica", "x": 0.8}], "props": [{"id": "blanket", "e": "🧺", "x": 0.5, "y": 0.5, "s": 0.22}],
      "lines": ["st_piknik"], "prompt": "st_nyisd_kosarat", "target": "blanket"},
@@ -145,7 +142,7 @@ LESSONS = [
 ]},
 
 # 5 ------------------------------------------------------------------ Ki mit szeret?
-# The cat does not like its apple. Emma finds out who likes what and writes it on the snack board.
+# Goal: the cat refuses its snack; Emma finds out what each one likes, so that nobody stays hungry.
 {"id": "szereti", "beats": [
     {"t": "say", "place": "throne", "cast": [{"id": "emma", "x": 0.25}, {"id": "cica", "x": 0.75}], "props": [], "lines": ["st_uzsonna_kastely"]},
     {"t": "say", "cast": [{"id": "emma", "x": 0.25}, {"id": "cica", "x": 0.75, "act": "sad"}], "props": [{"id": "alma", "x": 0.5, "y": 0.5, "s": 0.14}],

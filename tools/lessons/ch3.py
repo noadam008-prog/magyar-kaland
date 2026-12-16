@@ -36,10 +36,10 @@ def fly_cast(dy, emma="sad"):
 
 LESSONS = [
 # 1 ------------------------------------------------------------------ Ajándékok
-# Presents before the ball: Emma writes name tags and gives everybody a present; the teddy has none.
+# Goal: before the ball everybody must get a present, with a name tag; nobody may be left out (the teddy nearly is).
 {"id": "adj", "beats": [
     {"t": "tap", "place": "throne", "cast": [{"id": "emma", "x": 0.22}, {"id": "cica", "x": 0.8}], "props": [{"id": "gift", "e": "🎁", "x": 0.5, "y": 0.45, "s": 0.24}],
-     "lines": ["st_bal_lesz"], "prompt": "st_nyisd_ajandekot", "target": "gift"},
+     "lines": ["st_bal_lesz", E("Mi van a nagy dobozban?")], "prompt": "st_nyisd_ajandekot", "target": "gift", "reply": ["st_ajandekot_adunk"]},
     rep("st_ajandekot_adunk"),
     {"t": "step", "cast": THREE, "props": [], "lines": ["De kié melyik ajándék? Írjunk rá nevet!", "Ez papáé. Rakd ki: papa!"], "step": {"t": "spell", "words": ["papa"], "n": 1}},
     ask("Kinek adod az almát?", "Papának adom."),
@@ -68,7 +68,7 @@ LESSONS = [
 ]},
 
 # 2 ------------------------------------------------------------------ Mit adott Emma?
-# The cat tells mama about the presents but mixes everything up; the child corrects it for mama's diary.
+# Goal: mama wants to know who got what; the cat tells it all wrong, so the child puts it right for mama's diary.
 {"id": "adott", "beats": [
     {"t": "say", "place": "bedroom", "cast": [{"id": "mama", "x": 0.3}, {"id": "cica", "x": 0.72}], "props": [],
      "lines": [M("Milyen volt az ajándékozás?"), {"k": "st_mama_figyelj", "who": "cica"}]},
@@ -101,12 +101,12 @@ LESSONS = [
 ]},
 
 # 3 ------------------------------------------------------------------ Színes bál
-# The ballroom is grey: they tie balloons to the throne, the cat flies off with the rest and is rescued.
+# Goal: the ballroom is grey; make it colourful for the ball (balloons on the throne, cat rescued, fruit for the guests).
 {"id": "szinek", "beats": [
     {"t": "say", "place": "ballroom", "cast": [{"id": "emma", "x": 0.3, "act": "sad"}, {"id": "cica", "x": 0.72}], "props": [], "lines": ["st_szurke"]},
-    {"t": "meet", "cast": [{"id": "emma", "x": 0.2}, {"id": "cica", "x": 0.82}], "lines": [E("Nézd, cica, lufik! Milyen színűek?")], "prompt": "st_erintsd_lufikat",
+    {"t": "say", "cast": [{"id": "emma", "x": 0.2}, {"id": "cica", "x": 0.82}],
      "props": [lufi("piros", 0.2, 0.2), lufi("kek", 0.4, 0.3), lufi("sarga", 0.6, 0.2), lufi("zold", 0.8, 0.3)],
-     "who": ["lufi_piros", "lufi_kek", "lufi_sarga", "lufi_zold"], "say": {"lufi_piros": "c_piros", "lufi_kek": "c_kek", "lufi_sarga": "c_sarga", "lufi_zold": "c_zold"}},
+     "lines": [E("Nézd, cica, lufik! Milyen színűek?"), C("c_piros"), C("c_kek"), C("c_sarga"), C("c_zold")]},
     ask("Milyen színű a lufi?", "A lufi piros.", cast=[{"id": "emma", "x": 0.2}], props=[lufi("piros", 0.55, 0.2, 0.3)]),
     {"t": "step", "lines": ["Írjuk fel a színét a bál plakátjára: piros!"], "step": {"t": "trace", "word": "piros"}},
     rep("st_kossuk_lufit", props=[]),
@@ -128,10 +128,10 @@ LESSONS = [
      "then": {"props": [], "cast": {"cica": {"dy": 0, "x": 0.42, "act": "happy"}, "emma": {"act": "happy"}}}, "reply": ["st_megvan_cica"]},
     ask("Megvan a cica?", "Igen, megvan a cica!", cast=[{"id": "emma", "x": 0.2, "act": "happy"}, {"id": "cica", "x": 0.42, "act": "happy"}], props=[]),
     {"t": "step", "lines": [E("Cica, te ne repülj el többet!"), "Írjuk a trónra, ki ül itt a bálon. Rakd ki: cica!"], "step": {"t": "spell", "words": ["cica"], "n": 1}},
-    {"t": "meet", "place": "ballroom", "props": [], "cast": [{"id": "piros_alma", "x": 0.14, "sz": 0.6}, {"id": "zold_alma", "x": 0.38, "sz": 0.6}, {"id": "sarga_banan", "x": 0.62, "sz": 0.6}, {"id": "zold_korte", "x": 0.86, "sz": 0.6}],
-     "lines": ["Jönnek a vendégek! Mit esznek?", "st_gyumolcs_a_balra"], "prompt": "st_erintsd_meg", "who": ["piros_alma", "zold_alma", "sarga_banan", "zold_korte"],
-     "say": {"piros_alma": "lnev_piros_alma", "zold_alma": "lnev_zold_alma", "sarga_banan": "lnev_sarga_banan", "zold_korte": "lnev_zold_korte"}, "act": "happy"},
-    {"t": "find", "lines": ["A piros almát a trónra tesszük, a királynak."], "prompt": "lhol_piros_alma", "answer": "piros_alma", "among": ["zold_alma", "sarga_banan", "zold_korte"], "reply": ["lnev_piros_alma"]},
+    {"t": "find", "place": "ballroom", "props": [], "cast": [{"id": "piros_alma", "x": 0.14, "sz": 0.6}, {"id": "zold_alma", "x": 0.38, "sz": 0.6}, {"id": "sarga_banan", "x": 0.62, "sz": 0.6}, {"id": "zold_korte", "x": 0.86, "sz": 0.6}],
+     "lines": ["Jönnek a vendégek! Mit esznek?", "st_gyumolcs_a_balra", "A piros almát a trónra tesszük, a királynak."],
+     "prompt": "lhol_piros_alma", "answer": "piros_alma", "among": ["zold_alma", "sarga_banan", "zold_korte"], "reply": ["lnev_piros_alma"]},
+    {"t": "find", "lines": ["A cica a sárga banánt kéri."], "prompt": "Hol van a sárga banán?", "answer": "sarga_banan", "among": ["piros_alma", "zold_alma", "zold_korte"], "reply": ["lnev_sarga_banan"]},
     {"t": "say", "place": "ballroom_c", "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "dance"}, {"id": "cica", "x": 0.7, "act": "dance"}], "lines": ["st_szep_terem"]},
     rep("st_szep_terem"),
     {"t": "reward", "lines": ["st_valaszd_szint"]},

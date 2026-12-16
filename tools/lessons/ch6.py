@@ -38,10 +38,15 @@ def find(prompt, answer, order, reply, lines=None, **kw):
     return b
 
 
-EC = [{"id": "emma", "x": 0.3}, {"id": "cica", "x": 0.7}]
+def show(who, lines, *ids, **kw):
+    """A character talks about the things on the picture cards beside them (nothing to tap)."""
+    n = len(ids)
+    cards = [{"id": i, "x": round(0.36 + 0.56 * (k / (n - 1) if n > 1 else 0.5), 3), "sz": 0.42} for k, i in enumerate(ids)]
+    return {"t": "say", "props": [], "cast": [{"id": who, "x": 0.13}] + cards, "lines": lines, **kw}
 
 LESSONS = [
 # 1 ------------------------------------------------------------------ Jó reggelt, fürdőszoba!
+# Goal: mama sends Emma to wash before breakfast; she (and the splashed cat) end up clean and dry.
 {"id": "ch6_reggel", "beats": [
     {"t": "pet", "place": "bedroom", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.4, "act": "sleep"}, {"id": "cica", "x": 0.72, "act": "sleep"}],
      "lines": ["st6_reggel_van"], "prompt": "st6_ebreszd_emmat", "who": "emma", "times": 2,
@@ -49,11 +54,12 @@ LESSONS = [
     {"t": "say", "cast": [{"id": "emma", "x": 0.3}, {"id": "mama", "x": 0.7}],
      "lines": [M("Jó reggelt, Emma! Mosakodni kell."), M("st6_irany_furdoszoba")]},
     rep("st6_irany_furdoszoba"),
-    meet("Mi van a fürdőszobában?", "mosdo", "vizcsap", "tukor", place="bathroom"),
+    find("Hol mos kezet Emma?", "mosdo", ["tukor", "mosdo", "vece"], "Itt a mosdó és a vízcsap.", place="bathroom"),
     {"t": "tap", "place": "bathroom", "cast": [{"id": "emma", "x": 0.22}], "props": [{"id": "vizcsap", "x": 0.6, "y": 0.55, "s": 0.3}],
      "lines": [E("Megmosom a kezem.")], "prompt": "st6_nyisd_csapot", "target": "vizcsap",
      "reply": ["st6_folyik_viz", E("Jaj, ez hideg!")]},
     find("st6_melyik_meleg", "meleg_viz", ["hideg_viz", "meleg_viz"], "st6_meleg_viz_jo"),
+    rep("st6_meleg_viz_jo", cast=[{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.75}]),
     ask("Milyen a víz?", "A víz meleg.", cast=[{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.75}]),
     {"t": "home", "place": "bathroom", "cast": [{"id": "emma", "x": 0.86, "sz": 0.62}], "props": [{"id": "mosdo", "x": 0.45, "y": 0.6, "s": 0.34}],
      "lines": [E("Kell szappan és törölköző is."), "st6_tedd_mosdohoz"], "items": ["szappan", "mosdokesztyu", "torolkozo"], "ask": True, "target": "mosdo"},
@@ -62,17 +68,19 @@ LESSONS = [
     rep("Tiszta a kezem!"),
     {"t": "say", "cast": [{"id": "emma", "x": 0.3}, {"id": "cica", "x": 0.75, "act": "sad"}],
      "lines": [C("Miau! Én is vizes lettem!"), "A cica vizes mancsa nyomot hagyott."]},
-    meet("Mi lett vizes?", "csempe", "furdoszobaszonyeg", "vece"),
+    show("emma", [E("Vizes lett a csempe és a szőnyeg is!")], "csempe", "furdoszobaszonyeg"),
     {"t": "pet", "cast": [{"id": "emma", "x": 0.3}, {"id": "cica", "x": 0.7, "act": "sad"}], "lines": [E("Gyere, cica, megtöröllek!")],
      "prompt": "Töröld meg a cicát!", "who": "cica", "times": 3, "then": {"cast": {"cica": {"act": "happy"}}}, "reply": [C("Köszönöm, Emma!")]},
     {"t": "say", "lines": [E("Két törölközőnk van. Írjuk rá, melyik kié!")]},
     {"t": "step", "lines": ["Ez a cica törölközője. Rakd ki: cica!"], "step": {"t": "spell", "words": ["cica"], "n": 1}},
     {"t": "step", "lines": ["Ez Emma törölközője. Most írd le: Emma!"], "step": {"t": "trace", "word": "emma"}},
-    rep("st6_meleg_viz_jo"),
+    {"t": "say", "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "mama", "x": 0.7, "act": "happy"}],
+     "lines": [M("Szép tiszta vagy, Emma! Jöhet a reggeli.")]},
     {"t": "reward", "lines": ["st6_kaptal_kopeny"]},
 ]},
 
 # 2 ------------------------------------------------------------------ Fogmosás
+# Goal: the teddy's tooth hurts; Emma shows him how to brush until it no longer hurts.
 {"id": "ch6_fogmosas", "beats": [
     {"t": "say", "place": "bathroom", "props": [], "cast": [{"id": "emma", "x": 0.3}, {"id": "maci", "x": 0.7, "act": "sad"}],
      "lines": ["st6_maci_foga_faj", E("Mi a baj, maci?")]},
@@ -80,12 +88,12 @@ LESSONS = [
     ask("Mi fáj a macinak?", "Fáj a foga.", cast=[{"id": "emma", "x": 0.3}, {"id": "maci", "x": 0.7, "act": "sad"}]),
     {"t": "say", "lines": [E("Gyere, maci, megmutatom!"), E("st6_fogat_mosunk")]},
     rep("st6_fogat_mosunk"),
-    meet("Mi kell a fogmosáshoz?", "fogkefe", "fogkrem", "fogmoso_pohar", "elektromos_fogkefe"),
+    show("emma", [E("Kell fogkefe, fogkrém és pohár.")], "fogkefe", "fogkrem", "fogmoso_pohar"),
     {"t": "home", "place": "bathroom", "cast": [{"id": "emma", "x": 0.86, "sz": 0.62}], "props": [{"id": "fogmoso_pohar", "x": 0.45, "y": 0.6, "s": 0.34}],
      "lines": ["st6_keszitsuk_elo"], "items": ["fogkrem", "fogkefe"], "ask": True, "target": "fogmoso_pohar"},
     {"t": "step", "lines": ["Ez a maci pohara. Írjuk rá a nevét: maci!"], "step": {"t": "spell", "words": ["maci"], "n": 1}},
-    meet(["st6_nyisd_ki_szad", "Mi van a szádban?"], "szaj", "ajak", "nyelv", "fog"),
-    {"t": "pet", "place": "bathroom", "props": [], "cast": [{"id": "fog", "x": 0.5, "sz": 0.6}], "lines": ["Most a maci jön.", "st6_mossuk_fogat"],
+    show("emma", [E("st6_nyisd_ki_szad"), E("Látom a nyelved és a fogad!")], "szaj", "nyelv", "fog"),
+    {"t": "pet", "place": "bathroom", "props": [], "cast": [{"id": "fog", "x": 0.5, "sz": 0.6}], "lines": ["st6_mossuk_fogat"],
      "prompt": "st6_erintsd_fogat", "who": "fog", "times": 3, "then": {"cast": {}}, "reply": ["st6_fenyes_fogak"]},
     ask("Mit mos a maci?", "A maci fogat mos.", cast=[{"id": "emma", "x": 0.3}, {"id": "maci", "x": 0.7, "act": "happy"}]),
     rep("st6_fenyes_fogak"),
@@ -99,16 +107,17 @@ LESSONS = [
 ]},
 
 # 3 ------------------------------------------------------------------ Fésülködés
+# Goal: Emma's hair is a mess; mama combs it and makes the pigtail she asks for, then Emma combs her dolls.
 {"id": "ch6_haj", "beats": [
     {"t": "say", "place": "bedroom", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.35, "act": "sad"}, {"id": "mama", "x": 0.72}],
      "lines": ["st6_kocos_haj", M("Gyere, megfésüllek!")]},
     ask("Milyen Emma haja?", "Emma haja kócos."),
     {"t": "step", "lines": [M("Hozom a fésűs dobozt."), "Rá van írva, mihez kell: haj!"], "step": {"t": "letter", "l": "h", "word": "haj"}},
-    meet("Mi van a dobozban?", "fesu", "hajkefe", "hajszarito"),
+    show("mama", [M("Van benne fésű, hajkefe és hajszárító.")], "fesu", "hajkefe", "hajszarito"),
     {"t": "drag", "place": "bedroom", "props": [], "cast": [{"id": "mama", "x": 0.75}], "lines": [M("st6_kerem_fesut")], "prompt": "st_vidd_oda",
      "items": ["hajszarito", "fesu", "hajkefe"], "answer": "fesu", "to": "mama", "reply": ["st6_fesulkodunk"]},
     rep("st6_kerem_fesut"),
-    meet("Már nem kócos! Mit tehetünk a hajadba?", "copf", "csat", "hajpant", "masni"),
+    show("mama", [M("Már nem kócos!"), M("Lehet benne csat, hajpánt, masni vagy copf.")], "csat", "hajpant", "masni", "copf"),
     ask(M("st6_milyen_frizura"), "Copfot szeretnék.", cast=[{"id": "emma", "x": 0.35}, {"id": "mama", "x": 0.72}]),
     find("q_copf", "copf", ["csat", "copf", "masni", "hajpant"], "st6_copfot_csinalunk"),
     {"t": "step", "cast": [{"id": "emma", "x": 0.35, "act": "happy"}, {"id": "mama", "x": 0.72}],
@@ -116,7 +125,7 @@ LESSONS = [
     {"t": "say", "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.7}],
      "lines": ["st6_nezd_tukorben", E("Szép a copfom!")]},
     rep("Szép a copfom!"),
-    {"t": "say", "lines": [E("Most én fésülöm a babáimat!"), "A babáknak sokféle hajuk van."]},
+    {"t": "say", "lines": [E("Most én fésülöm a babáimat!"), "A göndör hajú baba is kócos!"]},
     find("st6_melyik_gondor", "gondor_haj", ["sima_haj", "voros_haj", "gondor_haj", "barna_haj"], "st6_gondor_haj"),
     rep("st6_gondor_haj", cast=[{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.7}]),
     {"t": "step", "lines": [E("A babáknak is kell fésűs doboz!"), "Most írd le: haj!"], "step": {"t": "trace", "word": "haj"}},
@@ -202,12 +211,13 @@ LESSONS = [
 ]},
 
 # 7 ------------------------------------------------------------------ Jaj, fáj!
+# Goal: Emma fell and her knee hurts; mama heals it, then Emma plays doctor until everybody is well.
 {"id": "ch6_fajdalom", "beats": [
     {"t": "say", "place": "garden", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.5, "act": "sad"}],
      "lines": ["st6_elesett", E("Jaj, fáj a térdem!")]},
     ask(M("Mi fáj, Emma?"), "Fáj a térdem.", cast=[{"id": "emma", "x": 0.35, "act": "sad"}, {"id": "mama", "x": 0.72}]),
     {"t": "say", "place": "bathroom", "lines": [M("Ne sírj, meggyógyítjuk!"), M("st6_doktor")]},
-    meet("Mi van a doktortáskában?", "sebtapasz", "kotes", "merleg", "csipesz"),
+    show("mama", [M("Van benne sebtapasz, kötés és csipesz.")], "sebtapasz", "kotes", "csipesz"),
     {"t": "drag", "place": "bathroom", "props": [], "cast": [{"id": "emma", "x": 0.75, "act": "sad"}], "lines": ["st6_faj_terde"], "prompt": "st6_add_sebtapaszt",
      "items": ["kotes", "sebtapasz", "csipesz"], "answer": "sebtapasz", "to": "emma", "then": {"cast": {"emma": {"act": "happy"}}}, "reply": [E("st6_mar_nem_faj")]},
     rep("st6_mar_nem_faj"),
@@ -230,6 +240,7 @@ LESSONS = [
 ]},
 
 # 8 ------------------------------------------------------------------ Öltözzünk fel!
+# Goal: Emma is still in pyjamas and must get dressed, piece by piece, to leave for kindergarten.
 {"id": "ch6_oltozes", "beats": [
     {"t": "say", "place": "bedroom", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.4}, {"id": "mama", "x": 0.75}],
      "lines": [M("st6_siess_ovi"), E("De még pizsamában vagyok!")]},
@@ -239,11 +250,11 @@ LESSONS = [
     {"t": "drag", "place": "bedroom", "props": [], "cast": [{"id": "emma", "x": 0.75}], "lines": [], "prompt": "st6_add_ra_polot",
      "items": ["ing", "polo", "bluz"], "answer": "polo", "to": "emma", "reply": [E("Rajtam van a póló!")]},
     rep("Rajtam van a póló!"),
-    meet(["st6_nadragok", "Mi a nevük?"], "farmer", "rovidnadrag", "kertesznadrag", "melegito"),
-    find("st6_meleg_van_mit", "rovidnadrag", ["melegito", "farmer", "rovidnadrag", "kertesznadrag"], "st6_nyaron_rovid"),
+    find("st6_meleg_van_mit", "rovidnadrag", ["melegito", "farmer", "rovidnadrag", "kertesznadrag"], "st6_nyaron_rovid",
+         lines=["st6_nadragok", M("Farmer, melegítő, rövidnadrág vagy kertésznadrág?")]),
     rep("st6_nyaron_rovid", cast=[{"id": "emma", "x": 0.4, "act": "happy"}, {"id": "mama", "x": 0.75}]),
     ask("Mit vesz fel Emma?", "Rövidnadrágot vesz fel."),
-    meet(["st6_labra", "Nézzük meg, mi van a fiókban!"], "zokni", "harisnya", "harisnyanadrag"),
+    show("mama", ["st6_labra", M("Van zokni, harisnya és harisnyanadrág.")], "zokni", "harisnya", "harisnyanadrag"),
     ask(M("Mit húzol a lábadra, Emma?"), "Zoknit húzok.", cast=[{"id": "emma", "x": 0.4}, {"id": "mama", "x": 0.75}]),
     {"t": "say", "lines": [M("Az oviba váltóruha is kell."), M("Írjuk fel, mit teszünk a zsákba!")]},
     {"t": "step", "lines": ["Rakd ki a listát: póló és zokni!"], "step": {"t": "spell", "words": ["polo", "zokni"], "n": 2}},
@@ -255,13 +266,14 @@ LESSONS = [
 ]},
 
 # 9 ------------------------------------------------------------------ Gombok és zsebek
+# Goal: it snowed and Emma wants a snowman; she dresses warmly, builds it and dresses the snowman like papa.
 {"id": "ch6_gomb", "beats": [
     {"t": "say", "place": "winter", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.35}, {"id": "papa", "x": 0.72}],
      "lines": [E("Esett a hó! Építsünk hóembert!"), P("st6_hideg_kint")]},
     rep("Építsünk hóembert!"),
-    meet("Mi van a szekrényben?", "pulover", "kardigan", "melleny", "dzseki"),
+    show("papa", [P("Itt a pulóver, a kardigán és a dzseki.")], "pulover", "kardigan", "dzseki"),
     ask(P("Mit veszel fel, Emma?"), "Pulóvert veszek fel.", cast=[{"id": "emma", "x": 0.35}, {"id": "papa", "x": 0.72}]),
-    meet(["st6_nezd_kabatot", "Mi van rajta?"], "gomb", "cipzar", "zseb", "ov"),
+    show("papa", [P("st6_nezd_kabatot"), P("Van rajta gomb, zseb, öv és cipzár.")], "gomb", "zseb", "ov", "cipzar"),
     {"t": "pet", "place": "winter", "props": [], "cast": [{"id": "cipzar", "x": 0.5, "sz": 0.6}], "lines": ["A kabát nyitva van. Emma fázik!"],
      "prompt": "st6_huzd_fel_cipzart", "who": "cipzar", "times": 2, "reply": ["st6_cipzar_fent"]},
     rep("st6_cipzar_fent", cast=[{"id": "emma", "x": 0.35}, {"id": "papa", "x": 0.72}]),
@@ -276,24 +288,25 @@ LESSONS = [
      "target": "snowman", "stages": ["⚪", "⛄", "☃️"], "then": {"cast": {"emma": {"act": "happy"}, "papa": {"act": "happy"}}}, "reply": ["Kész a hóember!"]},
     {"t": "step", "lines": [E("A hóembernek is kell gomb!"), "Emma a hóba írja egy bottal: gomb. Írd le te is!"], "step": {"t": "trace", "word": "gomb"}},
     {"t": "step", "lines": ["A hóember sálat is kapott. Rakd ki a hóba: sál!"], "step": {"t": "spell", "words": ["sal"], "n": 1}},
-    {"t": "say", "place": "winter", "props": [], "cast": [{"id": "emma", "x": 0.35, "wear": ["sapka", "sal"]}, {"id": "papa", "x": 0.72}],
-     "lines": [P("Este bál lesz. Nekem is fel kell öltöznöm!")]},
+    {"t": "say", "props": [], "cast": [{"id": "emma", "x": 0.35, "wear": ["sapka", "sal"]}, {"id": "papa", "x": 0.72}],
+     "lines": [E("A hóember olyan, mint papa!"), P("Akkor az kell neki, amit én hordok a bálban.")]},
     find("st6_mit_vesz_papa", "nyakkendo", ["kucsma", "kesztyu", "nyakkendo", "szur_2"], "st6_papa_nyakkendo", lines=["st6_papa_ruhai"]),
-    ask("Mit köt papa a nyakába?", "Papa nyakkendőt köt.", cast=[{"id": "emma", "x": 0.35}, {"id": "papa", "x": 0.72, "act": "happy"}]),
+    ask("Mit köt papa a nyakába?", "Papa nyakkendőt köt.", cast=[{"id": "emma", "x": 0.35, "wear": ["sapka", "sal"]}, {"id": "papa", "x": 0.72, "act": "happy"}]),
+    {"t": "say", "lines": ["A hóember is nyakkendőt kapott. Milyen elegáns!"]},
     {"t": "reward", "lines": ["st6_kaptal_kertesz"]},
 ]},
 
 # 10 ----------------------------------------------------------------- Cipők
+# Goal: the cat mixed up the shoes; Emma finds the right pair for each outing and labels the shelf so it stays tidy.
 {"id": "ch6_cipo", "beats": [
     {"t": "say", "place": "corridor", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "sad"}, {"id": "cica", "x": 0.7, "act": "run"}],
      "lines": ["st6_cica_cipok", E("Jaj, cica! Nem találom a cipőmet!")]},
-    meet("Nézzük meg! Melyik cipő ez?", "cipo", "csizma", "gumicsizma", "tornacipo"),
     find("st6_mit_vegyunk", "gumicsizma", ["szandal", "gumicsizma", "papucs", "tornacipo"], "st6_tocsogo", lines=["st6_esik_tocsogo"]),
     rep("st6_tocsogo", cast=[{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.7}]),
-    find("st6_mit_vegyunk", "esokabat", ["kabat", "esokabat", "dzseki", "melleny"], "st6_esik_esokabat", lines=["Még mindig esik. Kabát is kell!"]),
+    {"t": "drag", "props": [], "cast": [{"id": "emma", "x": 0.75}], "lines": ["Még mindig esik. Kabát is kell!"], "prompt": "Add rá az esőkabátot!",
+     "items": ["kabat", "esokabat", "dzseki"], "answer": "esokabat", "to": "emma", "reply": ["st6_esik_esokabat"]},
     ask("Mit veszünk fel esőben?", "Esőkabátot veszünk fel.", cast=[{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.7}]),
-    meet(["Elállt az eső.", "st6_meg_cipok"], "szandal", "papucs"),
-    find("st6_mit_vegyunk", "szandal", ["csizma", "szandal", "cipo", "papucs"], "st6_nyaron_szandal", lines=["st6_sut_a_nap"]),
+    find("st6_mit_vegyunk", "szandal", ["csizma", "szandal", "cipo", "papucs"], "st6_nyaron_szandal", lines=["Elállt az eső.", "st6_sut_a_nap"]),
     rep("st6_nyaron_szandal", cast=[{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "cica", "x": 0.7}]),
     ask("Mit veszel fel nyáron?", "Szandált veszek fel."),
     {"t": "say", "cast": [{"id": "emma", "x": 0.3}, {"id": "kutya", "x": 0.7, "act": "run"}], "lines": [K("Vau! Gyere futni, Emma!"), "st6_futni_megyunk"]},
@@ -307,19 +320,20 @@ LESSONS = [
 ]},
 
 # 11 ----------------------------------------------------------------- Mama ékszerei
+# Goal: mama is getting ready for the ball and the cat spilled her jewels; Emma helps her, then dresses up to go too.
 {"id": "ch6_ekszer", "beats": [
     {"t": "say", "place": "throne", "night": False, "props": [], "cast": [{"id": "mama", "x": 0.3}, {"id": "emma", "x": 0.6}, {"id": "cica", "x": 0.85, "act": "run"}],
      "lines": ["st6_mama_bal_keszul", "Jaj! A cica leverte az ékszeres dobozt!"]},
     {"t": "home", "place": "throne", "cast": [{"id": "emma", "x": 0.86, "sz": 0.62}], "props": [{"id": "kincseslada", "x": 0.45, "y": 0.62, "s": 0.36}],
      "lines": ["Tedd vissza az ékszereket a dobozba!"], "items": ["nyaklanc", "gyuru", "karkoto"], "ask": True, "target": "kincseslada"},
     {"t": "step", "lines": [M("Köszönöm, Emma!"), "Írjuk rá a dobozra, mi van benne: ékszer!"], "step": {"t": "spell", "words": ["ekszer"], "n": 1}},
-    meet("st6_mama_asztalan", "fulbevalo", "ruzs", "kezitaska", "penztarca"),
+    show("mama", [M("Megvan a fülbevalóm, a rúzsom és a kézitáskám.")], "fulbevalo", "ruzs", "kezitaska"),
     {"t": "drag", "place": "throne", "props": [], "cast": [{"id": "mama", "x": 0.75}], "lines": [M("st6_kerem_nyaklancot")], "prompt": "st_vidd_oda",
      "items": ["gyuru", "nyaklanc", "karkoto"], "answer": "nyaklanc", "to": "mama", "reply": [E("st6_gyonyoru")]},
     rep("st6_gyonyoru"),
     ask("Mit kért mama?", "Mama a nyakláncot kérte."),
     {"t": "say", "cast": [{"id": "mama", "x": 0.3}, {"id": "emma", "x": 0.7, "act": "sad"}], "lines": [E("Én is bálba megyek!"), "st6_emma_is_oltozik"]},
-    meet("Mit talál Emma a szekrényben?", "kalap", "sapka", "napszemuveg", "szemuveg"),
+    show("emma", [E("Kalap? Napszemüveg? Ez nem báli ruha!")], "kalap", "napszemuveg"),
     find("q_jelmez", "jelmez", ["kalap", "jelmez", "kendo", "szemuveg"], "st6_katica_leszek", lines=["st6_jelmez"]),
     ask(M("Mi leszel a bálban, Emma?"), "Katica leszek.", cast=[{"id": "mama", "x": 0.3}, {"id": "emma", "x": 0.7, "act": "happy"}]),
     {"t": "step", "lines": [M("Jelmezbál lesz!"), "Írjuk rá a meghívóra: jelmez!"], "step": {"t": "letter", "l": "j", "word": "jelmez"}},
@@ -329,6 +343,7 @@ LESSONS = [
 ]},
 
 # 12 ----------------------------------------------------------------- Fürdés
+# Goal: Emma's clothes are stained, so it is bath time; by the end she is clean and wrapped in her robe.
 {"id": "ch6_furdes", "beats": [
     {"t": "say", "place": "bathroom", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.35}, {"id": "papa", "x": 0.72}],
      "lines": [P("st6_furdes_ido"), "st6_folt_a_ruhan", P("st6_piszkos_ruha")]},
@@ -336,7 +351,7 @@ LESSONS = [
      "prompt": "st6_nyisd_csapot", "target": "vizcsap", "reply": ["st6_tele_a_kad"]},
     rep("st6_tele_a_kad"),
     ask(P("Milyen a víz, Emma?"), "A víz meleg.", cast=[{"id": "emma", "x": 0.35}, {"id": "papa", "x": 0.72}], props=[]),
-    meet("st6_mi_kell_furdeshez", "sampon", "kefe", "koromkefe"),
+    show("papa", [P("Itt a sampon, a kefe és a körömkefe.")], "sampon", "kefe", "koromkefe"),
     {"t": "drag", "place": "bathroom", "props": [], "cast": [{"id": "emma", "x": 0.75}], "lines": ["st6_hajat_mosunk"], "prompt": "st6_add_sampont",
      "items": ["szappan", "sampon", "kefe"], "answer": "sampon", "to": "emma", "reply": ["st6_sok_hab"]},
     rep("st6_sok_hab"),
@@ -347,19 +362,20 @@ LESSONS = [
     {"t": "step", "lines": ["Emma a habba ír az ujjával. Írd le: haj!"], "step": {"t": "trace", "word": "haj"}},
     {"t": "say", "cast": [{"id": "emma", "x": 0.3}, {"id": "papa", "x": 0.7, "act": "happy"}], "lines": [E("Papa, a te arcod is habos!"), "st6_papa_borotva"]},
     ask("Mit csinál papa?", "Papa borotválkozik."),
-    meet(["Emma kiszáll a kádból.", "Mit vesz fel fürdés után?"], "furdokopeny", "kontos"),
+    show("papa", ["Emma kiszáll a kádból.", P("Gyere, itt a puha fürdőköpenyed!")], "furdokopeny"),
     ask("Milyen most Emma?", "st6_mar_tiszta", cast=[{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "papa", "x": 0.7}]),
     {"t": "reward", "lines": ["st6_kaptal_szoknya"]},
 ]},
 
 # 13 ----------------------------------------------------------------- Csomagoljunk!
+# Goal: the family travels to the sea tomorrow; Emma packs the bag (the cat sneaks in) and they arrive and board the boat.
 {"id": "ch6_csomag", "beats": [
     {"t": "say", "place": "bedroom", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.3, "act": "happy"}, {"id": "papa", "x": 0.7}],
      "lines": [P("st6_holnap_utazunk"), P("A tengerhez megyünk!")]},
     rep("st6_holnap_utazunk"),
     ask(P("Hova utazunk, Emma?"), "A tengerhez utazunk."),
     {"t": "step", "lines": [P("Írjunk listát, hogy mit viszünk!"), "Sütni fog a nap. Rakd ki a listára: kalap!"], "step": {"t": "spell", "words": ["kalap"], "n": 1}},
-    meet("Mi kell még a tengerhez?", "kezipoggyasz", "bevasarlotaska", "furdoruha", "napolaj"),
+    show("papa", [P("Itt a táska. Kell fürdőruha és napolaj is.")], "kezipoggyasz", "furdoruha", "napolaj"),
     {"t": "home", "place": "bedroom", "cast": [{"id": "emma", "x": 0.86, "sz": 0.62}], "props": [{"id": "kezipoggyasz", "x": 0.45, "y": 0.6, "s": 0.34}],
      "lines": ["st6_mit_viszunk"], "items": ["furdoruha", "napolaj", "kalap", "rovidnadrag"], "ask": True, "target": "kezipoggyasz"},
     ask("Mit viszünk a tengerhez?", "Fürdőruhát viszünk.", cast=[{"id": "emma", "x": 0.3}, {"id": "papa", "x": 0.7}], props=[]),
@@ -376,10 +392,10 @@ LESSONS = [
 ]},
 
 # 14 ----------------------------------------------------------------- Jó éjszakát!
+# Goal: Emma is sleepy; she gets ready for bed, tells the wide-awake cat about her day, and both fall asleep.
 {"id": "ch6_ejszaka", "beats": [
     {"t": "say", "place": "bedroom", "night": False, "props": [], "cast": [{"id": "emma", "x": 0.35, "act": "sad"}, {"id": "mama", "x": 0.72}],
-     "lines": ["st6_emma_asit", M("Ideje lefeküdni, Emma!")]},
-    meet("st6_mit_veszunk_fel", "pizsama", "haloing"),
+     "lines": ["st6_emma_asit", M("Ideje lefeküdni, Emma!"), M("st6_mit_veszunk_fel")]},
     {"t": "drag", "place": "bedroom", "props": [], "cast": [{"id": "emma", "x": 0.75}], "lines": [E("A pizsamámat kérem!")], "prompt": "st6_add_ra_pizsamat",
      "items": ["haloing", "pizsama", "melegito"], "answer": "pizsama", "to": "emma", "reply": ["st6_pizsamaban"]},
     rep("st6_pizsamaban"),
