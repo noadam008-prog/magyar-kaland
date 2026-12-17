@@ -281,13 +281,18 @@ def main():
             clip = clip_for(k, new_text[k], cur_index)
             index["audio"][k] = [f"lf_{chname}", len(blob), len(clip)]
             blob += clip
-        fname = f"lf-{chname}.mp3"
+        # The pack's name carries its content hash: a device must never join one build's index to another
+        # build's pack (it would play the wrong words), and a page still running the previous build keeps
+        # finding the files its own index names.
+        fname = f"lf-{chname}-{hashlib.sha1(blob).hexdigest()[:10]}.mp3"
         open(os.path.join(ROOT, "packs", fname), "wb").write(blob)
-        # The pack's address carries its content hash: a device must never join a new index to an old pack
-        # (it would play the wrong words) however its caches are filled.
-        index["files"][f"lf_{chname}"] = f"{fname}?v={hashlib.sha1(blob).hexdigest()[:10]}"
+        index["files"][f"lf_{chname}"] = fname
     for k, nk in PROMPTS.items():
         index["audio"][k] = index["audio"][nk]
+    live = set(index["files"].values()) | set(json.loads(git_show("origin/main", "packs/index.json"))["files"].values())
+    for f in os.listdir(os.path.join(ROOT, "packs")):  # drop packs that neither this build nor the published one uses
+        if re.fullmatch(r"lf-ch\d+-[0-9a-f]{10}\.mp3", f) and f not in live:
+            os.remove(os.path.join(ROOT, "packs", f))
     index_json = json.dumps(index, ensure_ascii=False, separators=(",", ":"))
     open(os.path.join(ROOT, "packs", "index.json"), "w", encoding="utf8").write(index_json)
     # ...and the app asks for exactly its own index; with an old index the new lines are missing and the
@@ -295,6 +300,12 @@ def main():
     ih = hashlib.sha1(index_json.encode("utf8")).hexdigest()[:10]
     assert src.count('fetch("packs/index.json")') == 1
     src = src.replace('fetch("packs/index.json")', f'fetch("packs/index.json?v={ih}")')
+    # A download that failed once (no signal for a moment) must be tried again, not remembered as "no recording"
+    # until the app is closed: that leaves the device's robot voice reading the whole chapter.
+    for a, b in ((".catch(()=>null).then(n=>t=n),c}", ".catch(()=>null).then(n=>(n||(c=null),t=n)),c}"),
+                 (".then(n=>n.ok?n.arrayBuffer():null).catch(()=>null),u[n]):", ".then(n=>n.ok?n.arrayBuffer():null).catch(()=>null).then(b=>(b||delete u[n],b)),u[n]):")):
+        assert src.count(a) == 1, a
+        src = src.replace(a, b)
 
     open(os.path.join(ROOT, "app.js"), "w", encoding="utf8").write(src)
     h = hashlib.sha1(src.encode("utf8")).hexdigest()[:10]
@@ -366,7 +377,7 @@ def say_words(beats, worlds, audio, voice):
             clip = voice("w_" + w)
             out.append({"t": "repeat", "lines": ["mondd", clip], "clip": clip, "props": [], "cast": [{"id": w, "x": 0.5, "sz": 0.6}]})
             restore = True
-    return out, [after[i] for i in sorted(after)]
+    return out, sorted(already & {w for w in worlds if worlds[w]}) + [after[i] for i in sorted(after)]
 
 
 def graphemes(w):
