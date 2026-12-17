@@ -111,6 +111,19 @@ def main():
         new_text[k] = x
         return k
 
+    all_txt = {k: ast.literal_eval(v) for k, v in re.findall(r'[{,]([a-z][a-z0-9_]*):("(?:[^"\\]|\\.)*")', txt_line)}
+
+    KEEP_ORIGINAL = {l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "original_word_clips.txt"), encoding="utf8") if l.strip() and not l.startswith("#")}
+
+    def story_voice(k):
+        """The same words as clip k, recorded in the story voice: the app's first word recordings are another, flatter voice,
+        and a lesson must sound like one person from start to finish."""
+        if k in KEEP_ORIGINAL:
+            return k
+        nk = "lf_" + hashlib.sha1(("story voice:" + all_txt[k]).encode("utf8")).hexdigest()[:10]
+        new_text[nk] = all_txt[k]
+        return nk
+
     def conv(v):
         return {**v, "k": key_of(v["k"])} if isinstance(v, dict) and "k" in v else key_of(v)
 
@@ -178,7 +191,7 @@ def main():
                 return key_of(v) if text and isinstance(v, str) else v
 
             beats = [deep(json.loads(json.dumps(b))) for b in les["beats"]]
-            beats, said = say_words(beats, worlds, index["audio"])
+            beats, said = say_words(beats, worlds, index["audio"], story_voice)
             by_id[les["id"]]["words"] = said  # the Szavak-tab words she is asked to say here
             by_id[les["id"]]["worlds"] = sorted({x for w in said for x in worlds[w]})
             word_report.append((les["id"], said))
@@ -204,6 +217,11 @@ def main():
                                 new_text[k] = t
                                 keys.add(k)
         chapter_keys[chname] = sorted(keys)
+    # the three prompts every speaking step plays, in the story voice too
+    again = [l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "revoice.txt"), encoding="utf8") if l.strip() and not l.startswith("#")]
+    PROMPTS = {k: story_voice(k) for k in ["mondd", "tejossz", "hallgasd"] + again}
+    first = next(iter(chapter_keys))
+    chapter_keys[first] = sorted(set(chapter_keys[first]) | set(PROMPTS.values()))
 
     # letter sounds for every letter (the step games say lbn_<letter> and lbetu_<letter>)
     for g, lid in LETTER_IDS.items():
@@ -263,10 +281,31 @@ def main():
             clip = clip_for(k, new_text[k], cur_index)
             index["audio"][k] = [f"lf_{chname}", len(blob), len(clip)]
             blob += clip
-        fname = f"lf-{chname}.mp3"
+        # The pack's name carries its content hash: a device must never join one build's index to another
+        # build's pack (it would play the wrong words), and a page still running the previous build keeps
+        # finding the files its own index names.
+        fname = f"lf-{chname}-{hashlib.sha1(blob).hexdigest()[:10]}.mp3"
         open(os.path.join(ROOT, "packs", fname), "wb").write(blob)
         index["files"][f"lf_{chname}"] = fname
-    json.dump(index, open(os.path.join(ROOT, "packs", "index.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    for k, nk in PROMPTS.items():
+        index["audio"][k] = index["audio"][nk]
+    live = set(index["files"].values()) | set(json.loads(git_show("origin/main", "packs/index.json"))["files"].values())
+    for f in os.listdir(os.path.join(ROOT, "packs")):  # drop packs that neither this build nor the published one uses
+        if re.fullmatch(r"lf-ch\d+-[0-9a-f]{10}\.mp3", f) and f not in live:
+            os.remove(os.path.join(ROOT, "packs", f))
+    index_json = json.dumps(index, ensure_ascii=False, separators=(",", ":"))
+    open(os.path.join(ROOT, "packs", "index.json"), "w", encoding="utf8").write(index_json)
+    # ...and the app asks for exactly its own index; with an old index the new lines are missing and the
+    # device's robot voice reads them instead.
+    ih = hashlib.sha1(index_json.encode("utf8")).hexdigest()[:10]
+    assert src.count('fetch("packs/index.json")') == 1
+    src = src.replace('fetch("packs/index.json")', f'fetch("packs/index.json?v={ih}")')
+    # A download that failed once (no signal for a moment) must be tried again, not remembered as "no recording"
+    # until the app is closed: that leaves the device's robot voice reading the whole chapter.
+    for a, b in ((".catch(()=>null).then(n=>t=n),c}", ".catch(()=>null).then(n=>(n||(c=null),t=n)),c}"),
+                 (".then(n=>n.ok?n.arrayBuffer():null).catch(()=>null),u[n]):", ".then(n=>n.ok?n.arrayBuffer():null).catch(()=>null).then(b=>(b||delete u[n],b)),u[n]):")):
+        assert src.count(a) == 1, a
+        src = src.replace(a, b)
 
     open(os.path.join(ROOT, "app.js"), "w", encoding="utf8").write(src)
     h = hashlib.sha1(src.encode("utf8")).hexdigest()[:10]
@@ -276,6 +315,7 @@ def main():
         s = re.sub(r"app\.js\?v=[0-9a-f]+", f"app.js?v={h}", s)
         if f == "sw.js":
             s = re.sub(r'const CACHE = "mk-[0-9a-f]+";', f'const CACHE = "mk-{h}";', s)
+            s = re.sub(r'"packs/index\.json(\?v=[0-9a-f]+)?"', f'"packs/index.json?v={ih}"', s)
             s = re.sub(r"// Magyar Kaland offline cache \([0-9a-f]+\)", f"// Magyar Kaland offline cache ({h})", s)
         open(p, "w", encoding="utf8").write(s)
     print(f"app.js {h}; {len(new_text)} new lines; " + ", ".join(f"{c}: {len(k)} clips" for c, k in chapter_keys.items()))
@@ -290,7 +330,7 @@ VOWELS = set("aáeéiíoóöőuúüű")
 MAX_SAID = 5
 
 
-def say_words(beats, worlds, audio):
+def say_words(beats, worlds, audio, voice):
     """Link the lesson to the Szavak sections: after a word from a section is found, given, counted, stroked, written
     or first shown, a short step asks her to say it ("Mondd velem! Alma."), using the Szavak tab's own recording."""
     def ok(w):
@@ -334,10 +374,10 @@ def say_words(beats, worlds, audio):
         out.append(b)
         if i in after:
             w = after[i]  # the word's own picture, alone and large, so it is clear what she is naming
-            out.append({"t": "repeat", "lines": ["mondd", "w_" + w], "clip": "w_" + w, "props": [], "cast": [{"id": w, "x": 0.5, "sz": 0.6}]})
+            clip = voice("w_" + w)
+            out.append({"t": "repeat", "lines": ["mondd", clip], "clip": clip, "props": [], "cast": [{"id": w, "x": 0.5, "sz": 0.6}]})
             restore = True
-    said = [b["clip"][2:] for b in out if b["t"] == "repeat" and str(b.get("clip", "")).startswith("w_") and worlds.get(b["clip"][2:])]
-    return out, said
+    return out, sorted(already & {w for w in worlds if worlds[w]}) + [after[i] for i in sorted(after)]
 
 
 def graphemes(w):

@@ -1,0 +1,12 @@
+# Earlier recordings that speech recognition hears as something other than their caption.
+# The build records each again in the story voice and plays that instead.
+lal_mama_alszik
+lal_papa_alszik
+lrakd_papa
+q_has
+q_jelmez
+st13_tedd_tojast
+st6_copfot_csinalunk
+st7_ki_ijedt
+st_irjuk_ra
+w_kod_van

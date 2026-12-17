@@ -1,0 +1,16 @@
+# Words whose story-voice take speech recognition could not confirm, while the app's first recording is confirmed:
+# the lesson's say-the-word step keeps the first recording for these.
+w_balna
+w_belyeg
+w_cipzar
+w_csucs
+w_haz
+w_hold
+w_horcsog
+w_kagylo
+w_lo
+w_sarkany
+w_szamar
+w_tavcso
+w_trombita
+w_ul

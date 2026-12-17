@@ -98,7 +98,7 @@ LESSONS = [
      "lines": ["st14_a_korona_ragyog"]},
     {"t": "say", "place": "ballroom_c", "props": [], "cast": [{"id": "sarkany", "x": 0.55, "sz": 0.8}, {"id": "emma", "x": 0.15, "act": "scared"}],
      "lines": ["st14_jon_a_sarkany", "st14_elvitte_koronat"]},
-    ask("Ki jön?", "Jön a sárkány!"),
+    ask("Ki jön ide?", "Jön a sárkány!"),
     {"t": "say", "place": "throne", "props": [], "cast": [{"id": "kiralylany", "x": 0.35, "sz": 0.6}, {"id": "emma", "x": 0.75, "act": "sad"}],
      "lines": ["A korona a királylányé volt.", "st14_kiralylany_sir"]},
     rep("A királylány sír."),
